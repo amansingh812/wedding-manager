@@ -78,8 +78,8 @@ en:{sample:'Sample',h1:'Your wedding invitation, <b>opened like a gift.</b>',sub
 ben:[['✉','Every family, their own invitation','Their name appears as it opens'],['◉','Know who opened it','Resend to the rest in one tap'],['₹','Track your wedding budget','Spending and dues in one place']],
 how:['Send names, date and photos on WhatsApp','We make your invitation within 48 hours','Send each family their own link'],
 msg:'Hello! I would like a digital wedding invitation.'}};
-const th=[['kohbar','Kohbar Mithila'],['doors','Maharaja Seal'],['courtyard','Mandir Dwaar'],['reception','Royal Garden']];
-document.getElementById('row').innerHTML=th.map(([i,n])=>`<div class="c"><div style="background-image:url(/landing/img/${i}.webp)" role="img" aria-label="${n} theme"></div><p>${n}</p></div>`).join('');
+const th=[['himalayan','Himalayan Shubh Vivah'],['kohbar-mithila','Kohbar Mithila'],['divine-love','Divine Love'],['royal-garden','Royal Garden']];
+document.getElementById('row').innerHTML=th.map(([i,n])=>`<div class="c"><div style="background-image:url(/themes/${i}/hero-640.webp)" role="img" aria-label="${n} theme"></div><p>${n}</p></div>`).join('');
 const q=new URLSearchParams(location.search),src=q.get('utm_source')||'direct',cmp=q.get('utm_campaign')||'nepal';
 const NUM='[WhatsApp number]';
 const set=l=>{const t=T[l];document.documentElement.lang=l;document.querySelectorAll('[data-t]').forEach(e=>e.innerHTML=t[e.dataset.t]);
