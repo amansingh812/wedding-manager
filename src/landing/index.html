@@ -181,6 +181,7 @@ nav.top .btn{min-height:44px;padding:0 18px;background:var(--haldi);color:var(--
 .tc{flex:0 0 min(320px,78vw);scroll-snap-align:start;border-radius:26px;overflow:hidden;background:#3A1219;text-decoration:none;color:#FBEFE2;transition:transform .35s}
 .tc:hover{transform:translateY(-8px) rotate(-.6deg)}.tc .im{aspect-ratio:4/5;background-size:cover;background-position:center;transition:transform .8s}.tc:hover .im{transform:scale(1.07)}
 .wip{display:grid;place-items:center;background:radial-gradient(circle at 30% 20%,#E0457B55,transparent 60%),radial-gradient(circle at 70% 80%,#F5B33555,transparent 60%),#3A1219}.wip span{border:1.5px dashed #F5B335;color:#F5B335;padding:8px 16px;border-radius:999px;font-weight:700;font-size:14px}
+.tc .im video{width:100%;height:100%;object-fit:cover;display:block}
 .tc .b{padding:18px 20px 22px}.tc h3{font-size:26px}.tc p{margin:4px 0 0;color:#D9C2B2;font-size:15px}.tc em{font-style:normal;font-size:13px;color:var(--haldi);font-weight:700}
 </style>
 <section class="th" id="themes">
@@ -318,7 +319,7 @@ nav.top .btn{min-height:44px;padding:0 18px;background:var(--haldi);color:var(--
 .reel em{position:absolute;top:12px;left:12px;font-style:normal;font-size:12px;font-weight:700;background:rgba(43,13,18,.8);padding:4px 10px;border-radius:999px}
 </style>
 <section class="rl" id="reels">
-  <div class="wrap"><div class="head"><div><h2 class="rv">Latest from our reels</h2><p class="sub rv">A new reel every day on Instagram and TikTok. Sample reels shown.</p></div><a class="btn" href="#cta" style="background:var(--wine);color:#FFE7C2">Follow @planmymarriage</a></div></div>
+  <div class="wrap"><div class="head"><div><h2 class="rv">Latest from our reels</h2><p class="sub rv">A new reel every day on Instagram and TikTok.</p></div><a class="btn" href="#cta" style="background:var(--wine);color:#FFE7C2">Follow @planmymarriage</a></div></div>
   <div class="reelrow" id="reelrow" tabindex="0" aria-label="Reels"></div>
 </section>
 
@@ -388,9 +389,10 @@ $('#steps').innerHTML=[['Pick your art','Choose a theme from your region and tra
 // themes
 const themes=[['Divine Love','Radha–Krishna · painted couple','Hindu','divine-love','Our most-loved style: the two of you as Radha and Krishna'],['Royal Garden','Painted couple · palace garden','North','royal-garden','Pastel florals, a palace and the two of you'],['Maharaja Seal','Velvet envelope · wax seal','North','maharaja-seal','Break the seal and gold temple art unfolds'],['Mandir Dwaar','South Indian temple','South','mandir-dwaar','Carved doors open onto a lamp-lit temple'],['Kohbar Mithila','Bihar and Madhesh · Madhubani','Nepal','kohbar-mithila','Lotus, fish and bamboo in bright ink'],['Himalayan Shubh Vivah','Nepal · Newari temple','Nepal','himalayan','Mountains, rhododendrons and a temple at dawn']];
 const fs=['All','North','South','Hindu','Nepal'];let cur='All';
-const drawT=()=>{$('#rail').innerHTML=themes.filter(t=>cur==='All'||t[2]===cur).map(([n,r,,img,d])=>`<a class="tc" href="#cta">${img?`<div class="im" style="background-image:url(/themes/${img}/hero-640.webp)" role="img" aria-label="${n} theme artwork"></div>`:`<div class="im wip" role="img" aria-label="${n} theme, art in progress"><span>New art in progress</span></div>`}<div class="b"><em>${r}</em><h3>${n}</h3><p>${d}</p><p style="color:#F5B335;font-weight:700;margin-top:10px">Live demo →</p></div></a>`).join('');$('#chips').innerHTML=fs.map(f=>`<button class="chip" type="button" aria-pressed="${f===cur}" data-f="${f}">${f}</button>`).join('')};
+const drawT=()=>{$('#rail').innerHTML=themes.filter(t=>cur==='All'||t[2]===cur).map(([n,r,,img,d])=>`<a class="tc" href="#cta"><div class="im" style="background-image:url(/themes/${img}/hero-640.webp)"><video src="/themes/${img}/loop.mp4" poster="/themes/${img}/loop.webp" muted loop playsinline preload="none" aria-label="${n} theme, animated"></video></div><div class="b"><em>${r}</em><h3>${n}</h3><p>${d}</p><p style="color:#F5B335;font-weight:700;margin-top:10px">Live demo →</p></div></a>`).join('');$('#chips').innerHTML=fs.map(f=>`<button class="chip" type="button" aria-pressed="${f===cur}" data-f="${f}">${f}</button>`).join('')};
 drawT();
-$('#chips').addEventListener('click',e=>{const f=e.target.dataset.f;if(f){cur=f;drawT();$('#rail').scrollTo({left:0})}});
+const obsT=()=>document.querySelectorAll('#rail video').forEach(v=>window.__vio&&window.__vio.observe(v));
+$('#chips').addEventListener('click',e=>{const f=e.target.dataset.f;if(f){cur=f;drawT();obsT();$('#rail').scrollTo({left:0})}});
 const step=d=>$('#rail').scrollBy({left:d*340,behavior:still?'auto':'smooth'});
 $('#prev').addEventListener('click',()=>step(-1));$('#next').addEventListener('click',()=>step(1));
 $('#rail').addEventListener('keydown',e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
@@ -419,7 +421,7 @@ const vm=$('#vmain');
 const drawF=k=>{$('#feats').innerHTML=feats.map(([i,b,t,v],j)=>`<button class="ft" type="button" data-k="${j}" aria-pressed="${j===k}"><i aria-hidden="true">${i}</i><span><b>${b}</b><small>${v?t:t+' · video coming soon'}</small></span></button>`).join('')};
 drawF(0);
 $('#feats').addEventListener('click',e=>{const b=e.target.closest('.ft');if(!b)return;const k=+b.dataset.k,f=feats[k];drawF(k);if(f[3]){vm.src=f[3];vm.poster=f[4];$('#vlabel').textContent=f[1];if(!still)vm.play().catch(()=>{})}});
-const vio=new IntersectionObserver(es=>es.forEach(en=>{const v=en.target;if(en.isIntersecting&&!still)v.play().catch(()=>{});else v.pause()}),{threshold:.4});
+const vio=window.__vio=new IntersectionObserver(es=>es.forEach(en=>{const v=en.target;if(en.isIntersecting&&!still)v.play().catch(()=>{});else v.pause()}),{threshold:.4});
 
 // names
 $('#names').innerHTML=[['SP','Sharma Parivar','Haldi, Wedding, Reception'],['VF','Verma family, Jaipur','Wedding, Reception'],['TP','Thapa Parivar, Kathmandu','Wedding only'],['GJ','Gupta ji (Mama)','All ceremonies']].map(([i,n,c])=>`<div class="nm"><i>${i}</i><div><b>${n}, you're invited</b><small>${c}</small></div></div>`).join('')+'<p style="font-size:13px;color:var(--soft);margin:4px 0 0">Sample families for illustration</p>';
@@ -430,9 +432,9 @@ $('#cats').innerHTML=cats.map(([c,v])=>`<div class="cat"><span>${c}</span><div c
 const bio=new IntersectionObserver(es=>{if(es[0].isIntersecting){document.querySelectorAll('#cats i').forEach(i=>i.style.width=i.dataset.w+'%');bio.disconnect()}},{threshold:.3});bio.observe($('#bcard'));
 
 // reels
-const reels=[['/landing/vid/doors-open.mp4','/landing/vid/doors-open.jpg','Doors that open with your name','Instagram'],['','/landing/img/kohbar.webp','Madhubani art, painted for you','TikTok'],['/landing/vid/doors-loop.mp4','/landing/vid/doors-loop.jpg','Wait for it… the seal breaks','Instagram'],['','/landing/img/haldi.webp','Haldi day invitation','Instagram'],['','/landing/img/courtyard.webp','A thousand diyas','TikTok'],['','/landing/img/baraat.webp','Baraat ki taiyari','Instagram']];
+const reels=[['/themes/divine-love/loop.mp4','/themes/divine-love/loop.webp','Radha–Krishna, painted for you','Instagram'],['/themes/himalayan/loop.mp4','/themes/himalayan/loop.webp','Mist over the Himalaya','TikTok'],['/themes/royal-garden/loop.mp4','/themes/royal-garden/loop.webp','A palace garden wedding','Instagram'],['/themes/kohbar-mithila/loop.mp4','/themes/kohbar-mithila/loop.webp','Madhubani, alive','TikTok'],['/themes/mandir-dwaar/loop.mp4','/themes/mandir-dwaar/loop.webp','Lamps at the temple gate','Instagram'],['/themes/maharaja-seal/loop.mp4','/themes/maharaja-seal/loop.webp','A royal night mandap','Instagram']];
 $('#reelrow').innerHTML=reels.map(([v,p,t,pl])=>`<a class="reel" href="#cta" style="background-image:url(${p})">${v?`<video src="${v}" poster="${p}" muted loop playsinline preload="none"></video>`:''}<em>${pl}</em><span>${t}</span></a>`).join('');
-[vm,...document.querySelectorAll('.reel video')].forEach(v=>vio.observe(v));
+[vm,...document.querySelectorAll('.reel video')].forEach(v=>vio.observe(v));obsT();
 
 // reveal on scroll
 const els=document.querySelectorAll('.rv');
