@@ -36,3 +36,31 @@ test.describe("PlanMyMarriage public pages", () => {
     await expect(page.getByText("Our wedding site is on its way")).toBeVisible();
   });
 });
+
+test.describe("premium template demo", () => {
+  test("envelope shows the guest name and opens into the invitation", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(String(e)));
+    await page.goto("/demo/divine-love?to=Rayamajhi%20Parivar&g=Nirajan&b=Ashika");
+    await expect(page.locator(".pv-guest")).toHaveText("Rayamajhi Parivar");
+    await expect(page.locator(".pv-seal")).toContainText("N · A");
+    await page.locator(".pv-seal").click({ force: true });
+    await page.locator(".pv-skip").click();
+    await expect(page.locator(".pv-intro")).toHaveCount(0, { timeout: 5000 });
+    await expect(page.getByRole("heading", { name: /Nirajan and Ashika/ })).toBeAttached();
+    await expect(page.locator(".pv-card")).toHaveCount(5);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    expect(overflow).toBe(false);
+    expect(errors).toEqual([]);
+  });
+
+  test("guest names from the link are cleaned", async ({ page }) => {
+    await page.goto("/demo/divine-love?to=%3Cscript%3Ealert(1)%3C%2Fscript%3E");
+    await expect(page.locator(".pv-guest")).toHaveText("scriptalertscript");
+  });
+
+  test("unknown theme is a 404", async ({ page }) => {
+    const res = await page.goto("/demo/not-a-theme");
+    expect(res?.status()).toBe(404);
+  });
+});

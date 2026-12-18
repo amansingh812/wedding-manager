@@ -1,0 +1,632 @@
+"use client";
+
+import Image from "next/image";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import type { PremiumTheme } from "@/lib/premium/themes";
+import { ceremonyColors, type Ceremony, type InvitationContent } from "@/lib/premium/content";
+import { CeremonyIcon, Divider, DoorRing, WaxSeal } from "./icons";
+import PetalCanvas from "./PetalCanvas";
+import "@fontsource/pinyon-script/400.css";
+import "@fontsource/tiro-devanagari-hindi/400.css";
+import "./premium.css";
+
+type Stage = "sealed" | "unsealing" | "doors" | "opening" | "ganesh" | "main";
+
+interface Props {
+  theme: PremiumTheme;
+  content: InvitationContent;
+  guest: string;
+  /** Demo pages show the "make yours" bar and the try-your-names sheet. */
+  demo?: { ctaHref: string };
+}
+
+const TZ = "Asia/Kolkata";
+const fmtDay = new Intl.DateTimeFormat("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: TZ });
+const fmtTime = new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit", hour12: true, timeZone: TZ });
+
+/** The whole premium invitation: envelope → doors → Ganesh → the invitation pages. */
+export default function PremiumInvite({ theme, content, guest, demo }: Props) {
+  const [stage, setStage] = useState<Stage>("sealed");
+  const [burst, setBurst] = useState(0);
+  const [introMounted, setIntroMounted] = useState(true);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const timers = useRef<number[]>([]);
+
+  const first = content.firstName === "groom" ? content.groom : content.bride;
+  const second = content.firstName === "groom" ? content.bride : content.groom;
+
+  const clearTimers = () => {
+    timers.current.forEach((id) => window.clearTimeout(id));
+    timers.current = [];
+  };
+  useEffect(() => clearTimers, []);
+
+  // Phone tilt and mouse move nudge the hero layers (parallax).
+  useTilt(rootRef);
+
+  // No scrolling while the opening plays.
+  useEffect(() => {
+    const lock = stage !== "main";
+    document.documentElement.classList.toggle("pv-lock", lock);
+    return () => document.documentElement.classList.remove("pv-lock");
+  }, [stage]);
+
+  const open = useCallback(() => {
+    if (stage !== "sealed") return;
+    askTiltPermission();
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setStage("main");
+      setIntroMounted(false);
+      return;
+    }
+    const at = (ms: number, fn: () => void) => timers.current.push(window.setTimeout(fn, ms));
+    setStage("unsealing");
+    at(1500, () => setStage("doors"));
+    at(2300, () => {
+      setStage("opening");
+      setBurst((b) => b + 1);
+    });
+    at(4200, () => setStage("ganesh"));
+    at(6600, () => setStage("main"));
+    at(7600, () => setIntroMounted(false));
+  }, [stage]);
+
+  const skip = () => {
+    clearTimers();
+    setStage("main");
+    timers.current.push(window.setTimeout(() => setIntroMounted(false), 900));
+  };
+
+  const vars = {
+    "--pv-deep": theme.colors.deep,
+    "--pv-deep2": theme.colors.deep2,
+    "--pv-seal": theme.colors.seal,
+    "--pv-paper": theme.colors.paper,
+    "--pv-ink": theme.colors.ink,
+  } as CSSProperties;
+
+  return (
+    <div ref={rootRef} className="pv-root" style={vars} data-stage={stage}>
+      {/* soft, blurred art fills the sides on wide screens */}
+      <div className="pv-backdrop" style={{ backgroundImage: `url(${theme.art.hero})` }} aria-hidden="true" />
+
+      <div className="pv-frame">
+        {introMounted && (
+          <Intro
+            stage={stage}
+            theme={theme}
+            content={content}
+            guest={guest}
+            onOpen={open}
+            onSkip={skip}
+          />
+        )}
+
+        <main className="pv-main" aria-hidden={stage !== "main"}>
+          <Hero theme={theme} content={content} first={first} second={second} play={stage === "main"} burst={burst} />
+          <Countdown dateIso={content.mainDate} />
+          <InvitationText content={content} guest={guest} first={first} second={second} />
+          <Ceremonies list={content.ceremonies} />
+          <Venue theme={theme} content={content} />
+          <Blessing content={content} />
+          <Closing theme={theme} content={content} />
+          {demo && <div className="pv-demo-space" />}
+        </main>
+
+        {demo && stage === "main" && <DemoBar theme={theme} ctaHref={demo.ctaHref} content={content} guest={guest} />}
+      </div>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- intro */
+
+function Intro({
+  stage,
+  theme,
+  content,
+  guest,
+  onOpen,
+  onSkip,
+}: {
+  stage: Stage;
+  theme: PremiumTheme;
+  content: InvitationContent;
+  guest: string;
+  onOpen: () => void;
+  onSkip: () => void;
+}) {
+  const showEnvelope = stage === "sealed" || stage === "unsealing";
+  const showDoors = stage === "doors" || stage === "opening" || stage === "ganesh" || stage === "main";
+  return (
+    <div className={`pv-intro ${stage === "main" ? "is-leaving" : ""}`} role="dialog" aria-label="Wedding invitation">
+      {/* Ganesh waits behind the doors */}
+      <div className={`pv-ganesh ${stage === "opening" || stage === "ganesh" || stage === "main" ? "is-on" : ""}`}>
+        <div className="pv-ganesh-ring">
+          <div className="pv-ganesh-halo" style={{ backgroundImage: "url(/images/mandala.webp)" }} />
+          <div className="pv-ganesh-img">
+            <Image src={theme.art.ganesh} alt="Lord Ganesh" fill sizes="220px" style={{ objectFit: "cover" }} />
+          </div>
+        </div>
+        <p className="pv-deva pv-ganesh-line">॥ श्री गणेशाय नमः ॥</p>
+        <p className="pv-ganesh-sub">With the blessings of Lord Ganesh</p>
+      </div>
+
+      {showDoors && (
+        <div className={`pv-doors ${stage === "doors" ? "" : "is-open"}`}>
+          <div className="pv-light" />
+          <div className="pv-door pv-door-l" style={{ backgroundImage: `url(${theme.art.doors})` }}>
+            <span className="pv-door-ring">
+              <DoorRing />
+            </span>
+          </div>
+          <div className="pv-door pv-door-r" style={{ backgroundImage: `url(${theme.art.doors})` }}>
+            <span className="pv-door-ring">
+              <DoorRing />
+            </span>
+          </div>
+        </div>
+      )}
+
+      {showEnvelope && (
+        <div className={`pv-env-stage ${stage === "unsealing" ? "is-opening" : ""}`}>
+          <p className="pv-kicker">A special invitation for</p>
+          <h1 className="pv-guest">{guest}</h1>
+          <div className="pv-env">
+            <div className="pv-env-back" />
+            <div className="pv-env-card" style={{ backgroundImage: `url(${theme.art.doors})` }} />
+            <div className="pv-env-front">
+              <span className="pv-env-to">
+                {content.groom} &amp; {content.bride}
+              </span>
+            </div>
+            <div className="pv-env-flap" />
+            <button type="button" className="pv-seal" onClick={onOpen} aria-label="Break the seal to open the invitation">
+              <WaxSeal monogram={content.monogram} color={theme.colors.seal} />
+            </button>
+          </div>
+          <p className="pv-hint">Tap the seal to open</p>
+        </div>
+      )}
+
+      {stage !== "sealed" && stage !== "main" && (
+        <button type="button" className="pv-skip" onClick={onSkip}>
+          Skip
+        </button>
+      )}
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- hero */
+
+function Hero({
+  theme,
+  content,
+  first,
+  second,
+  play,
+  burst,
+}: {
+  theme: PremiumTheme;
+  content: InvitationContent;
+  first: string;
+  second: string;
+  play: boolean;
+  burst: number;
+}) {
+  return (
+    <section className={`pv-hero ${play ? "is-playing" : ""}`}>
+      <div className="pv-sky-fill" style={{ backgroundImage: `url(${theme.art.hero})` }} />
+      <div className="pv-sky" style={{ backgroundImage: `url(${theme.art.hero})` }} />
+      <div className="pv-layer pv-rays" />
+      <Toran />
+      <div className="pv-scrim" />
+      <PetalCanvas burst={burst} />
+      <div className="pv-hero-text">
+        <p className="pv-deva pv-shubh">॥ शुभ विवाह ॥</p>
+        <p className="pv-together">Together with their families</p>
+        <Names first={first} second={second} />
+        <p className="pv-date">{content.mainDateLabel}</p>
+        <p className="pv-city">{content.city}</p>
+        <span className="pv-scroll" aria-hidden="true" />
+      </div>
+    </section>
+  );
+}
+
+/** Names written in gold: the stroke draws first, then the fill shimmers in. */
+function Names({ first, second }: { first: string; second: string }) {
+  const fit = (name: string) => (name.length * 40 > 380 ? { textLength: 380, lengthAdjust: "spacingAndGlyphs" as const } : {});
+  return (
+    <h2 className="pv-names">
+      <span className="sr-only">
+        {first} and {second}
+      </span>
+      <svg viewBox="0 0 400 270" aria-hidden="true">
+        <defs>
+          <linearGradient id="pvGold" x1="0" y1="0" x2="1" y2="0" gradientUnits="objectBoundingBox">
+            <stop offset="0" stopColor="#b8862b" />
+            <stop offset=".35" stopColor="#f6dc95" />
+            <stop offset=".5" stopColor="#fff4d1" />
+            <stop offset=".65" stopColor="#e7c46e" />
+            <stop offset="1" stopColor="#a8761f" />
+            <animateTransform attributeName="gradientTransform" type="translate" values="-1 0; 1 0" dur="5s" repeatCount="indefinite" />
+          </linearGradient>
+        </defs>
+        <text x="200" y="98" className="pv-name" {...fit(first)}>
+          {first}
+        </text>
+        <text x="200" y="158" className="pv-amp">
+          &amp;
+        </text>
+        <text x="200" y="240" className="pv-name pv-name-2" {...fit(second)}>
+          {second}
+        </text>
+      </svg>
+    </h2>
+  );
+}
+
+/** Marigold strings hanging from the top edge. */
+function Toran() {
+  const strands = [5, 3, 4, 2, 4, 3, 5];
+  return (
+    <div className="pv-toran" aria-hidden="true">
+      <div className="pv-toran-rope" />
+      {strands.map((n, i) => (
+        <div key={i} className="pv-strand" style={{ left: `${(i + 0.5) * (100 / strands.length)}%`, animationDelay: `${-i * 0.7}s` }}>
+          {Array.from({ length: n }, (_, j) => (
+            <span key={j} className="pv-flower" style={{ width: 26 - j * 2, height: 26 - j * 2 }} />
+          ))}
+          <span className="pv-leaf" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- countdown */
+
+function Countdown({ dateIso }: { dateIso: string }) {
+  const [left, setLeft] = useState<number[] | null>(null);
+  useEffect(() => {
+    const target = new Date(dateIso).getTime();
+    const tick = () => {
+      const ms = Math.max(0, target - Date.now());
+      setLeft([Math.floor(ms / 86_400_000), Math.floor(ms / 3_600_000) % 24, Math.floor(ms / 60_000) % 60, Math.floor(ms / 1000) % 60]);
+    };
+    tick();
+    const id = window.setInterval(tick, 1000);
+    return () => window.clearInterval(id);
+  }, [dateIso]);
+  const labels = ["Days", "Hours", "Minutes", "Seconds"];
+  return (
+    <section className="pv-count reveal" aria-label="Countdown to the wedding">
+      <p className="pv-eyebrow">Counting down to forever</p>
+      <div className="pv-count-row" role="timer">
+        {labels.map((l, i) => (
+          <div key={l} className="pv-count-cell">
+            <span className="pv-count-num">{left ? String(left[i]).padStart(i ? 2 : 1, "0") : "–"}</span>
+            <span className="pv-count-lab">{l}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/* ---------------------------------------------------------------- invitation */
+
+function InvitationText({ content, guest, first, second }: { content: InvitationContent; guest: string; first: string; second: string }) {
+  const firstFam = content.firstName === "groom" ? content.groomFamily : content.brideFamily;
+  const secondFam = content.firstName === "groom" ? content.brideFamily : content.groomFamily;
+  return (
+    <section className="pv-paper pv-invite">
+      <Reveal>
+        <p className="pv-deva pv-invocation">॥ श्री गणेशाय नमः ॥</p>
+        <Divider />
+        <p className="pv-dear">Dear {guest},</p>
+        <p className="pv-body">
+          With the blessings of our elders, we joyfully invite you and your family to celebrate the wedding of
+        </p>
+      </Reveal>
+      <Reveal className="pv-pair">
+        <div>
+          <p className="pv-pair-name">{first}</p>
+          <p className="pv-pair-fam">
+            {firstFam.parents}
+            <br />
+            {firstFam.place}
+          </p>
+        </div>
+        <span className="pv-pair-amp">&amp;</span>
+        <div>
+          <p className="pv-pair-name">{second}</p>
+          <p className="pv-pair-fam">
+            {secondFam.parents}
+            <br />
+            {secondFam.place}
+          </p>
+        </div>
+      </Reveal>
+      <Reveal>
+        <p className="pv-body">
+          on <strong>{content.mainDateLabel}</strong> in {content.city}. Your presence is the blessing we wish for most.
+        </p>
+        <Divider />
+      </Reveal>
+    </section>
+  );
+}
+
+function Ceremonies({ list }: { list: Ceremony[] }) {
+  return (
+    <section className="pv-paper pv-cer">
+      <Reveal>
+        <p className="pv-eyebrow pv-eyebrow-ink">The celebrations</p>
+        <h3 className="pv-h3 shimmer">Join us for every moment</h3>
+      </Reveal>
+      <div className="pv-cards">
+        {list.map((c, i) => (
+          <CeremonyCard key={c.kind + c.start} c={c} index={i} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function CeremonyCard({ c, index }: { c: Ceremony; index: number }) {
+  const col = ceremonyColors[c.kind];
+  const start = new Date(c.start);
+  const style = { "--band": col.band, "--soft": col.soft, "--cink": col.ink } as CSSProperties;
+  return (
+    <Reveal as="article" className="pv-card" style={{ ...style, transitionDelay: `${(index % 2) * 80}ms` }}>
+      <div className="pv-card-band">
+        <span className="pv-card-icon">
+          <CeremonyIcon kind={c.kind} />
+        </span>
+        <div>
+          <h4 className="pv-card-title">{c.title}</h4>
+          <span className="pv-deva pv-card-deva">{c.titleDeva}</span>
+        </div>
+        <span className="pv-card-day">
+          <b>{fmtDay.format(start).split(" ")[1]}</b>
+          {fmtDay.format(start).split(" ")[2]}
+        </span>
+      </div>
+      <div className="pv-card-body">
+        <p className="pv-card-when">
+          {fmtDay.format(start)} · {fmtTime.format(start)}
+        </p>
+        <p className="pv-card-where">{c.venue}</p>
+        <p className="pv-card-note">{c.note}</p>
+        <div className="pv-dress">
+          <span className="pv-dress-lab">Dress code</span>
+          <span className="pv-swatches">
+            {c.dressCode.colors.map((k) => (
+              <i key={k} style={{ background: k }} />
+            ))}
+          </span>
+          <span className="pv-dress-name">{c.dressCode.label}</span>
+        </div>
+        <div className="pv-card-actions">
+          <a href={icsHref(c)} download={`${c.kind}.ics`}>
+            Add to calendar
+          </a>
+        </div>
+      </div>
+    </Reveal>
+  );
+}
+
+function Venue({ theme, content }: { theme: PremiumTheme; content: InvitationContent }) {
+  const map = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(content.venue.mapQuery)}`;
+  return (
+    <section className="pv-venue">
+      <div className="pv-venue-art" style={{ backgroundImage: `url(${theme.art.wide})` }} />
+      <Reveal className="pv-venue-card">
+        <p className="pv-eyebrow">The venue</p>
+        <h3 className="pv-venue-name">{content.venue.name}</h3>
+        <p className="pv-venue-addr">{content.venue.address}</p>
+        <a className="pv-btn" href={map} target="_blank" rel="noopener noreferrer">
+          Open in Google Maps
+        </a>
+      </Reveal>
+    </section>
+  );
+}
+
+function Blessing({ content }: { content: InvitationContent }) {
+  return (
+    <section className="pv-paper pv-bless">
+      <Reveal>
+        <div className="pv-diya">
+          <Image src="/images/diya.webp" alt="" width={96} height={96} />
+        </div>
+        <p className="pv-eyebrow pv-eyebrow-ink">With blessings from</p>
+        <p className="pv-bless-from">{content.blessing.from}</p>
+        <blockquote className="pv-bless-text">“{content.blessing.text}”</blockquote>
+      </Reveal>
+    </section>
+  );
+}
+
+function Closing({ theme, content }: { theme: PremiumTheme; content: InvitationContent }) {
+  return (
+    <section className="pv-close">
+      <Reveal>
+        <p className="pv-deva pv-shloka">
+          वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ ।<br />
+          निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा ॥
+        </p>
+        <Divider />
+        <p className="pv-close-with">With love,</p>
+        <p className="pv-close-sign">{content.signedBy}</p>
+        <div className="pv-close-seal">
+          <WaxSeal monogram={content.monogram} color={theme.colors.seal} />
+        </div>
+        <p className="pv-made">
+          {/* the home page is a static route handler, so a plain link (full page load) is right */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+          Invitation by <a href="/">PlanMyMarriage</a>
+        </p>
+      </Reveal>
+    </section>
+  );
+}
+
+/* ---------------------------------------------------------------- demo bar */
+
+function DemoBar({ theme, ctaHref, content, guest }: { theme: PremiumTheme; ctaHref: string; content: InvitationContent; guest: string }) {
+  const [open, setOpen] = useState(false);
+  // Appears once the guest scrolls past the names, so it never covers the opening screen.
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const on = () => setShown(window.scrollY > window.innerHeight * 0.55);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
+  return (
+    <>
+      <div className={`pv-demobar ${shown ? "is-shown" : ""}`}>
+        <div>
+          <b>{theme.name}</b>
+          <span>Sample invitation</span>
+        </div>
+        <button type="button" onClick={() => setOpen(true)}>
+          Try your names
+        </button>
+        <a href={ctaHref}>Get this</a>
+      </div>
+      {open && (
+        <div className="pv-sheet" role="dialog" aria-label="Try your names" onClick={() => setOpen(false)}>
+          <form method="get" className="pv-sheet-card" onClick={(e) => e.stopPropagation()}>
+            <h3>See it with your names</h3>
+            <label>
+              Groom
+              <input name="g" defaultValue={content.groom} maxLength={20} autoComplete="off" />
+            </label>
+            <label>
+              Bride
+              <input name="b" defaultValue={content.bride} maxLength={20} autoComplete="off" />
+            </label>
+            <label>
+              Guest family on the envelope
+              <input name="to" defaultValue={guest} maxLength={40} autoComplete="off" />
+            </label>
+            <div className="pv-sheet-actions">
+              <button type="button" onClick={() => setOpen(false)}>
+                Cancel
+              </button>
+              <button type="submit">Show me</button>
+            </div>
+          </form>
+        </div>
+      )}
+    </>
+  );
+}
+
+/* ---------------------------------------------------------------- helpers */
+
+/** Fades children up when they scroll into view. */
+function Reveal({
+  as: Tag = "div",
+  className = "",
+  style,
+  children,
+}: {
+  as?: "div" | "article";
+  className?: string;
+  style?: CSSProperties;
+  children: React.ReactNode;
+}) {
+  const ref = useRef<HTMLElement>(null);
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          setShown(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "0px 0px -8% 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <Tag ref={ref as never} className={`reveal ${shown ? "is-in" : ""} ${className}`} style={style}>
+      {children}
+    </Tag>
+  );
+}
+
+function useTilt(ref: React.RefObject<HTMLDivElement | null>) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0;
+    let tx = 0;
+    let ty = 0;
+    const set = (x: number, y: number) => {
+      tx = Math.max(-1, Math.min(1, x));
+      ty = Math.max(-1, Math.min(1, y));
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        el.style.setProperty("--tx", tx.toFixed(3));
+        el.style.setProperty("--ty", ty.toFixed(3));
+      });
+    };
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      set((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1);
+    };
+    const onTilt = (e: DeviceOrientationEvent) => {
+      if (e.gamma == null || e.beta == null) return;
+      set(e.gamma / 25, (e.beta - 45) / 25);
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("deviceorientation", onTilt);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("deviceorientation", onTilt);
+      cancelAnimationFrame(raf);
+    };
+  }, [ref]);
+}
+
+/** iPhones only send tilt after the guest agrees; the seal tap is the moment to ask. */
+function askTiltPermission() {
+  const D = window.DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> } | undefined;
+  if (D && typeof D.requestPermission === "function") D.requestPermission().catch(() => {});
+}
+
+function icsHref(c: Ceremony): string {
+  const start = new Date(c.start);
+  const end = new Date(start.getTime() + c.hours * 3_600_000);
+  const z = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const esc = (s: string) => s.replace(/[\\,;]/g, (m) => `\\${m}`);
+  const body = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//PlanMyMarriage//Invitation//EN",
+    "BEGIN:VEVENT",
+    `UID:${c.kind}-${z(start)}@planmymarriage`,
+    `DTSTAMP:${z(start)}`,
+    `DTSTART:${z(start)}`,
+    `DTEND:${z(end)}`,
+    `SUMMARY:${esc(c.title)}`,
+    `LOCATION:${esc(c.venue)}`,
+    `DESCRIPTION:${esc(`${c.note} Dress code: ${c.dressCode.label}`)}`,
+    "END:VEVENT",
+    "END:VCALENDAR",
+  ].join("\r\n");
+  return `data:text/calendar;charset=utf-8,${encodeURIComponent(body)}`;
+}
