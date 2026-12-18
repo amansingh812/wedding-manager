@@ -11,7 +11,8 @@ export interface InviteStore {
   getInvite(slug: string): Promise<InviteView | null>;
   markOpened(slug: string): Promise<void>;
   saveRsvp(slug: string, submission: RsvpSubmission): Promise<InviteView>;
-  getPublicSite(): Promise<PublicSite | null>;
+  /** The couple's public home page, by the wedding's address name (slug). */
+  getPublicSite(weddingSlug: string): Promise<PublicSite | null>;
 }
 
 export function usingSupabase(): boolean {

@@ -30,6 +30,8 @@ export async function createAuthClient() {
 export type Membership = {
   weddingId: string;
   weddingTitle: string;
+  /** Address name of the couple's home page: /i/<slug>. */
+  weddingSlug: string;
   name: string;
   role: "admin" | "family";
   email: string;
@@ -42,17 +44,18 @@ export const getMembership = cache(async (): Promise<{ email: string | null; mem
   if (!user) return { email: null, member: null };
   const { data } = await sb
     .from("members")
-    .select("wedding_id, name, role, weddings(title)")
+    .select("wedding_id, name, role, weddings(title, slug)")
     .eq("user_id", user.id)
     .limit(1)
     .maybeSingle();
   if (!data) return { email: user.email ?? null, member: null };
-  const w = data.weddings as unknown as { title: string } | null;
+  const w = data.weddings as unknown as { title: string; slug: string } | null;
   return {
     email: user.email ?? null,
     member: {
       weddingId: data.wedding_id,
       weddingTitle: w?.title ?? "Wedding",
+      weddingSlug: w?.slug ?? "",
       name: data.name,
       role: data.role,
       email: user.email ?? "",

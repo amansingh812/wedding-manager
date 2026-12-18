@@ -1,8 +1,8 @@
 -- Demo wedding for local/preview testing. Mirrors src/lib/data/seed.ts.
 -- The family edits all of this from the dashboard once it exists (Phase 3).
 
-insert into weddings (id, groom_name, bride_name, title, main_date, main_date_bs, hashtag, rsvp_deadline, invite_message)
-values ('00000000-0000-4000-8000-000000000001', 'Nirajan', 'Deepa', 'Nirajan & Deepa', '2027-02-28', 'Fagun 16, 2083',
+insert into weddings (id, slug, is_published, groom_name, bride_name, title, main_date, main_date_bs, hashtag, rsvp_deadline, invite_message)
+values ('00000000-0000-4000-8000-000000000001', 'nirajan-ashika', true, 'Nirajan', 'Deepa', 'Nirajan & Deepa', '2027-02-28', 'Fagun 16, 2083',
         '#NirajanWedsDeepa', '2027-02-20',
         'Namaste 🙏 With joy, our family invites you to Nirajan & Deepa''s wedding. Your personal invitation: {link}');
 

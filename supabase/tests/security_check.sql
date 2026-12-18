@@ -5,7 +5,7 @@ truncate _sec;
 
 do $$
 declare t text; n int; r text;
-  private_tables text[] := array['weddings','members','member_invites','events','households','invitations','rsvps','responses','expenses','checklist_items','checklist_templates','rate_limits'];
+  private_tables text[] := array['weddings','members','member_invites','events','households','invitations','rsvps','responses','expenses','checklist_items','checklist_templates','rate_limits','studio_admins','orders','requests'];
 begin
   -- 1) signed-out visitor
   foreach t in array private_tables loop
@@ -57,6 +57,23 @@ begin
   end;
   execute 'reset role';
   insert into _sec values ('stranger', 'make themselves admin', r);
+  begin
+    execute 'set local role authenticated';
+    perform set_config('request.jwt.claims', '{"sub":"11111111-1111-4111-8111-111111111111","role":"authenticated"}', true);
+    insert into studio_admins (user_id, name) values ('11111111-1111-4111-8111-111111111111', 'x');
+    r := 'FAIL (stranger made themselves studio admin)';
+  exception when insufficient_privilege or check_violation or foreign_key_violation or others then r := 'PASS (blocked)';
+  end;
+  execute 'reset role';
+  insert into _sec values ('stranger', 'make themselves studio admin', r);
+  begin
+    execute 'set local role authenticated';
+    perform set_config('request.jwt.claims', '{"sub":"11111111-1111-4111-8111-111111111111","role":"authenticated"}', true);
+    r := case when is_studio() then 'FAIL (stranger is studio)' else 'PASS (not studio)' end;
+  exception when others then r := 'PASS (no access)';
+  end;
+  execute 'reset role';
+  insert into _sec values ('stranger', 'is_studio()', r);
 end $$;
 
 select who, test, result from _sec order by result like 'FAIL%' desc, who, test;

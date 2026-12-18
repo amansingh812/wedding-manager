@@ -10,12 +10,15 @@ import type { PublicCeremony } from "@/lib/types";
 // Read data at request time (Cloudflare runtime), not at build.
 export const dynamic = "force-dynamic";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const site = await getStore().getPublicSite().catch(() => null);
+type Props = { params: Promise<{ couple: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { couple } = await params;
+  const site = await getStore().getPublicSite(couple).catch(() => null);
   if (!site) return { title: "Wedding" };
   const { wedding: w } = site;
   const desc = `${w.mainDateBs} · ${formatAdLong(w.mainDate)}`;
-  return { title: `${w.title} · Wedding`, description: desc, openGraph: { title: w.title, description: desc, images: [{ url: "/images/og.jpg", width: 1200, height: 630 }] } };
+  return { title: `${w.title} · Wedding`, description: desc, robots: { index: false, follow: false }, openGraph: { title: w.title, description: desc, images: [{ url: "/images/og.jpg", width: 1200, height: 630 }] } };
 }
 
 /** "Venue, City" — without repeating the city if the venue name already has it. */
@@ -29,8 +32,9 @@ const PETALS = [
   { left: "82%", size: 18, dur: 20, delay: -12 },
 ];
 
-export default async function Home() {
-  const site = await getStore().getPublicSite().catch(() => null);
+export default async function CoupleHome({ params }: Props) {
+  const { couple } = await params;
+  const site = await getStore().getPublicSite(couple).catch(() => null);
   const showDemo = process.env.NODE_ENV !== "production"; // demo invite links: local development only
 
   if (!site) {

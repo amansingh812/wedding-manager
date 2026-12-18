@@ -48,8 +48,12 @@ function toPublic(c: { id: string; kind: string | null; name: string; subtitle: 
   return { id: c.id, name: c.name, subtitle: c.subtitle, eventDate: c.eventDate, dateBs: c.dateBs, startsAt: c.startsAt, venueCity: c.venueCity, imagePath: c.imagePath, kind: c.kind, venueName: c.kind === "bibah" || c.kind === "reception" ? c.venueName : null, mapUrl: null };
 }
 
+/** The demo couple's address name, as in /i/nirajan-ashika. */
+export const DEMO_WEDDING_SLUG = "nirajan-ashika";
+
 export const mockStore: InviteStore = {
-  async getPublicSite() {
+  async getPublicSite(weddingSlug) {
+    if (weddingSlug !== DEMO_WEDDING_SLUG) return null;
     return { wedding: seedWedding, home: { welcome: "Two families, two traditions, one celebration.", groomFrom: "Biratnagar", groomTradition: "Maithil", brideFrom: "Gaighat", brideTradition: "Pahadi" }, ceremonies: seedCeremonies.filter((c) => c.isPublished).sort((a, b) => a.sortOrder - b.sortOrder).map(toPublic) };
   },
   async getInvite(slug) {

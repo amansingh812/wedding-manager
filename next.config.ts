@@ -17,6 +17,14 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: "/i/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
+      {
+        source: "/go/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
+      {
         source: "/invite/:path*",
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },

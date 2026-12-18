@@ -82,12 +82,13 @@ const PUBLIC_VENUE_KINDS = new Set(["bibah", "reception"]);
 export const supabaseStore: InviteStore = {
   getInvite: load,
 
-  /** One wedding per deployment: the first one. Published ceremonies only, no addresses or maps. */
-  async getPublicSite() {
+  /** A couple's home page, found by its slug. Only published weddings; published ceremonies only, no private venues. */
+  async getPublicSite(weddingSlug) {
     const { data: w, error } = await db()
       .from("weddings")
       .select("id, groom_name, bride_name, title, main_date, main_date_bs, hashtag, rsvp_deadline, home")
-      .limit(1)
+      .eq("slug", weddingSlug)
+      .eq("is_published", true)
       .maybeSingle();
     if (error) throw error;
     if (!w) return null;

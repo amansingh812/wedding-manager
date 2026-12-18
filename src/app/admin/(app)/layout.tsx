@@ -28,6 +28,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <div className="admin min-h-svh bg-[#F6EFE2] lg:flex">
       <AdminNav
         title={member.weddingTitle}
+        siteHref={member.weddingSlug ? `/i/${member.weddingSlug}` : "/"}
         signOutSlot={
           <form action={signOut}>
             <button className="flex w-full items-center gap-3 rounded-xl px-3.5 py-3 text-left text-sm text-[#D9BE86] transition-colors hover:bg-[rgba(243,217,155,.10)] hover:text-[#FFF7E8]">
