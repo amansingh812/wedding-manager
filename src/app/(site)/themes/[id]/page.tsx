@@ -7,6 +7,7 @@ import ThemeCard from "@/components/site/ThemeCard";
 import TryNames from "@/components/site/TryNames";
 import WhatsAppButton from "@/components/site/WhatsAppButton";
 import { demoHref, findTheme, siteThemes } from "@/lib/site/catalog";
+import { JsonLd, breadcrumbs, service } from "@/lib/seo/jsonld";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -19,10 +20,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = findTheme((await params).id);
   if (!t) return {};
   return {
-    title: `${t.searchPhrase}: ${t.name} animated invitation`,
-    description: `${t.description} A named link for every guest family, guest tracking and a budget tracker. Open the live demo.`,
+    title: { absolute: `${t.searchPhrase} – ${t.name}` },
+    description: `${t.description} Open the live demo.`,
     alternates: { canonical: `/themes/${t.id}` },
-    openGraph: { title: `${t.name} · ${t.tagline}`, description: t.description, images: [{ url: t.art }] },
+    openGraph: { title: `${t.name} · ${t.tagline}`, description: t.description, images: [{ url: t.thumb, width: 560, height: 931 }] },
   };
 }
 
@@ -47,8 +48,17 @@ export default async function ThemePage({ params }: Props) {
   const others = siteThemes.filter((o) => o.id !== t.id).slice(0, 4);
   return (
     <>
+      <JsonLd
+        data={[
+          service({ name: `${t.name} wedding invitation`, description: t.description, path: `/themes/${t.id}`, image: t.thumb }),
+          breadcrumbs([
+            { name: "Themes", path: "/themes" },
+            { name: t.name, path: `/themes/${t.id}` },
+          ]),
+        ]}
+      />
       <section className="s-hero s-th-hero">
-        <div className="s-hero-bg" style={{ backgroundImage: `url(${t.art})` }} aria-hidden="true" />
+        <div className="s-hero-bg" style={{ backgroundImage: `url(${t.thumb})` }} aria-hidden="true" />
         <div className="s-wrap s-hero-in">
           <div className="s-hero-text">
             <nav aria-label="Breadcrumb" style={{ fontSize: 14, marginBottom: 14, opacity: 0.8 }}>

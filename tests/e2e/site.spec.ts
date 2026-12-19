@@ -36,7 +36,7 @@ test.describe("PlanMyMarriage public pages", () => {
       ["/themes", /themes/i],
       ["/demos", /demos/i],
       ["/how-it-works", /How it works/],
-      ["/features", /Features/],
+      ["/features", /Guest tracking/],
       ["/faq", /Questions/],
       ["/real-weddings", /Real weddings/],
       ["/contact", /Contact/],
@@ -132,4 +132,66 @@ test("premium demo hydrates without mismatches", async ({ page }) => {
   await page.waitForTimeout(1500);
   expect(logs.filter((l) => /hydrat|#418|#423|#425/i.test(l))).toEqual([]);
   await expect(page.locator(".pv-card-when").first()).toHaveText("Thu, 25 Feb · 10:00 am");
+});
+
+test.describe("SEO and AEO", () => {
+  test("sitemap lists every public page and no private ones", async ({ request }) => {
+    const xml = await (await request.get("/sitemap.xml")).text();
+    for (const p of ["/themes", "/themes/divine-love", "/demos", "/faq", "/guides/wedding-invitation-wording-in-hindi", "/privacy"]) {
+      expect(xml, p).toContain(`${p}</loc>`);
+    }
+    for (const p of ["/admin", "/invite/", "/i/", "/go/", "/demo/", "himalayan"]) expect(xml, p).not.toContain(p);
+  });
+
+  test("robots.txt keeps private areas out and lets AI crawlers read public pages", async ({ request }) => {
+    const txt = await (await request.get("/robots.txt")).text();
+    for (const p of ["/admin", "/invite/", "/i/", "/go/", "/demo/"]) expect(txt).toContain(`Disallow: ${p}`);
+    for (const bot of ["GPTBot", "PerplexityBot", "ClaudeBot", "Google-Extended"]) expect(txt).toContain(`User-Agent: ${bot}`);
+    expect(txt).toContain("Sitemap:");
+  });
+
+  test("llms.txt summarises the site with facts and questions", async ({ request }) => {
+    const res = await request.get("/llms.txt");
+    expect(res.headers()["content-type"]).toContain("text/plain");
+    const txt = await res.text();
+    expect(txt).toMatch(/^# PlanMyMarriage/);
+    expect(txt).toContain("Q: Do guests need to download an app?");
+  });
+
+  test("pages carry structured data that parses", async ({ page }) => {
+    const expectTypes: [string, string[]][] = [
+      ["/", ["Organization", "WebSite"]],
+      ["/faq", ["FAQPage"]],
+      ["/how-it-works", ["HowTo"]],
+      ["/themes/mandir-dwaar", ["Service", "BreadcrumbList"]],
+      ["/guides/how-to-send-wedding-invitations-on-whatsapp", ["Article"]],
+    ];
+    for (const [path, types] of expectTypes) {
+      await page.goto(path);
+      const found = await page.locator('script[type="application/ld+json"]').evaluateAll((els) =>
+        els.flatMap((e) => {
+          const j = JSON.parse(e.textContent || "null");
+          return (Array.isArray(j) ? j : [j]).map((x) => x["@type"]);
+        }),
+      );
+      for (const t of types) expect(found, `${path} ${t}`).toContain(t);
+    }
+  });
+
+  test("every public page has one h1, a description and a canonical link", async ({ page }) => {
+    for (const path of ["/", "/themes", "/themes/royal-garden", "/demos", "/features", "/faq", "/guides", "/guides/wedding-invitation-wording-in-hindi"]) {
+      await page.goto(path);
+      await expect(page.locator("h1"), path).toHaveCount(1);
+      await expect(page.locator('meta[name="description"]'), path).toHaveCount(1);
+      await expect(page.locator('link[rel="canonical"]'), path).toHaveCount(1);
+      await expect(page.locator('meta[name="robots"][content*="noindex"]'), path).toHaveCount(0);
+    }
+  });
+
+  test("invitations and ad pages stay out of search", async ({ page }) => {
+    for (const path of ["/i/nirajan-ashika", "/demo/divine-love"]) {
+      await page.goto(path);
+      await expect(page.locator('meta[name="robots"][content*="noindex"]'), path).toHaveCount(1);
+    }
+  });
 });

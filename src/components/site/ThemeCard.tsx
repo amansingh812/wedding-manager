@@ -7,7 +7,7 @@ export default function ThemeCard({ theme, priority = false }: { theme: SiteThem
     <Link className="s-theme" href={themeHref(theme.id)} aria-label={`${theme.name} wedding invitation theme`}>
       <div
         className="s-theme-art"
-        style={{ backgroundImage: `url(${theme.art})` }}
+        style={{ backgroundImage: `url(${theme.thumb})` }}
         role="img"
         aria-label={`${theme.name}: ${theme.tagline}`}
         data-priority={priority || undefined}

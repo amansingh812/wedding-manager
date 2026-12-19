@@ -5,9 +5,9 @@ import { features } from "@/lib/site/features";
 import { CalendarIcon, ClockIcon, EditIcon, EyeIcon, LinkIcon, WalletIcon } from "@/components/site/icons";
 
 export const metadata: Metadata = {
-  title: "Features: guest tracking, named family links and budget tracker",
+  title: "Guest tracking, family links and budget tracker",
   description:
-    "Every PlanMyMarriage invitation includes a named link for each guest family, a dashboard showing who opened it, separate guest lists per ceremony and a wedding budget tracker.",
+    "Every invitation includes a named link for each guest family, a dashboard showing who opened it, guest lists per ceremony and a wedding budget tracker.",
   alternates: { canonical: "/features" },
 };
 

@@ -15,13 +15,16 @@ export interface SiteTheme {
   bestFor: string;
   /** Two short sentences for the theme page and cards. */
   description: string;
-  /** Tall invitation art (9:16). */
+  /** Tall invitation art (9:16), full size. */
   art: string;
+  /** The same art at 640 px wide, for cards and blurred backgrounds. */
+  thumb: string;
   /** What people search for, used as the theme page's main phrase. */
   searchPhrase: string;
 }
 
 const art = (id: string) => premiumThemes[id].art.hero;
+const thumb = (id: string) => `/themes/${id}/invite-640.webp`;
 
 export const siteThemes: SiteTheme[] = [
   {
@@ -34,6 +37,7 @@ export const siteThemes: SiteTheme[] = [
     description:
       "Radha and Krishna under a flowering tree, painted in the Nathdwara Pichwai style. Opens with painted doors and a Pichwai Ganesh blessing.",
     art: art("divine-love"),
+    thumb: thumb("divine-love"),
     searchPhrase: "Radha Krishna wedding invitation",
   },
   {
@@ -46,6 +50,7 @@ export const siteThemes: SiteTheme[] = [
     description:
       "A bride and groom under a rose arch before a white palace, in soft watercolour. Light, elegant and modern.",
     art: art("royal-garden"),
+    thumb: thumb("royal-garden"),
     searchPhrase: "pastel wedding invitation video",
   },
   {
@@ -58,6 +63,7 @@ export const siteThemes: SiteTheme[] = [
     description:
       "A maharaja and maharani in a lamp-lit palace courtyard under a starry sky, in miniature-painting style with gold.",
     art: art("maharaja-seal"),
+    thumb: thumb("maharaja-seal"),
     searchPhrase: "royal Rajasthani wedding invitation",
   },
   {
@@ -70,6 +76,7 @@ export const siteThemes: SiteTheme[] = [
     description:
       "A couple in Kanjeevaram silk and veshti before a temple gopuram, in Tanjore style with gold leaf, banana leaves and kolam.",
     art: art("mandir-dwaar"),
+    thumb: thumb("mandir-dwaar"),
     searchPhrase: "South Indian wedding invitation",
   },
   {
@@ -82,6 +89,7 @@ export const siteThemes: SiteTheme[] = [
     description:
       "A Maithil couple in bold Madhubani lines with bamboo, fish, parrots, sun and moon, the motifs of the Kohbar room.",
     art: art("kohbar-mithila"),
+    thumb: thumb("kohbar-mithila"),
     searchPhrase: "Madhubani wedding invitation",
   },
 ];

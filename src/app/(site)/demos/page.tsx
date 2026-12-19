@@ -10,7 +10,7 @@ import { siteThemes } from "@/lib/site/catalog";
 export const metadata: Metadata = {
   title: "Live wedding invitation demos",
   description:
-    "Open a live demo of an animated digital wedding invitation, type your own names, see the couple's guest-tracking dashboard, and send the demo to your family on WhatsApp.",
+    "Open a live animated wedding invitation, try it with your own names, see the couple's dashboard, and send the demo to your family on WhatsApp.",
   alternates: { canonical: "/demos" },
 };
 

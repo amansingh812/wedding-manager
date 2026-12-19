@@ -3,6 +3,7 @@ import Link from "next/link";
 import PageHead from "@/components/site/PageHead";
 import CtaBand from "@/components/site/CtaBand";
 import { studio } from "@/config/studio";
+import { JsonLd, howTo } from "@/lib/seo/jsonld";
 
 export const metadata: Metadata = {
   title: "How it works",
@@ -36,6 +37,14 @@ const steps = [
 export default function HowItWorksPage() {
   return (
     <>
+      <JsonLd
+        data={howTo(
+          "How to get an animated digital wedding invitation",
+          `Choose a theme, send your details on WhatsApp and share a named link with every guest family, in about ${studio.turnaroundHours} hours.`,
+          steps,
+          `PT${studio.turnaroundHours}H`,
+        )}
+      />
       <PageHead
         kicker="How it works"
         title="You send details. We make everything."

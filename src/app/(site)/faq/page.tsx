@@ -3,6 +3,7 @@ import PageHead from "@/components/site/PageHead";
 import CtaBand from "@/components/site/CtaBand";
 import FaqList from "@/components/site/FaqList";
 import { faqs, type Faq } from "@/lib/site/faq";
+import { JsonLd, faqPage } from "@/lib/seo/jsonld";
 
 export const metadata: Metadata = {
   title: "Questions about digital wedding invitations",
@@ -16,6 +17,7 @@ const groups: Faq["group"][] = ["Basics", "Your invitation", "Guests", "Ordering
 export default function FaqPage() {
   return (
     <>
+      <JsonLd data={faqPage(faqs)} />
       <PageHead kicker="FAQ" title="Questions families ask" lead="Short answers first. Anything else, ask us on WhatsApp: we reply within the hour." />
       <section className="s-section">
         <div className="s-wrap s-narrow">

@@ -7,7 +7,7 @@ import { siteThemes } from "@/lib/site/catalog";
 export const metadata: Metadata = {
   title: "Wedding invitation themes",
   description:
-    "Hand-painted wedding invitation themes from across India: Pichwai Radha–Krishna, pastel palace, Rajasthani royal, South Indian temple and Madhubani. Open any theme as a live demo.",
+    "Hand-painted wedding invitation themes from across India: Pichwai, pastel palace, Rajasthani royal, South Indian temple and Madhubani. Open any as a live demo.",
   alternates: { canonical: "/themes" },
 };
 

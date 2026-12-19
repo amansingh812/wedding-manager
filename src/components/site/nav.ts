@@ -17,6 +17,7 @@ export const footerLinks = {
     { href: "/how-it-works", label: "How it works" },
     { href: "/features", label: "Features" },
     { href: "/faq", label: "FAQ" },
+    { href: "/guides", label: "Guides" },
   ],
   Company: [
     { href: "/contact", label: "Contact" },
