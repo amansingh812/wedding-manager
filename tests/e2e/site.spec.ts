@@ -1,29 +1,34 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("PlanMyMarriage public pages", () => {
-  test("home page: hero with live demo, six sections, India only, no prices", async ({ page }) => {
+  test("home page: the original landing page, every section, no prices", async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto("/");
     await expect(page).toHaveTitle(/PlanMyMarriage/);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("opened like a gift");
-    await expect(page.locator(".s-phone iframe")).toHaveAttribute("src", "/demo/divine-love?embed=1");
-    await expect(page.locator("main > section")).toHaveCount(7);
+    await expect(page.getByRole("heading", { name: /Your wedding invitation/ })).toBeVisible();
+    for (const id of ["how", "video", "themes", "track", "budget", "price", "reels", "faq", "cta"]) {
+      await expect(page.locator(`#${id}`)).toHaveCount(1);
+    }
     const text = await page.locator("body").innerText();
     expect(text).not.toMatch(/₹\s?\d/);
-    expect(text).not.toMatch(/Nepal|Himalayan/);
+    expect(text).toContain("Price on WhatsApp");
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
     expect(errors).toEqual([]);
   });
 
-  test("type your names opens the demo with them", async ({ page }) => {
+  test("home page links each section and the header to its own page", async ({ page }) => {
     await page.goto("/");
-    await page.locator(".s-hero input[name=g]").fill("Rohan");
-    await page.locator(".s-hero input[name=b]").fill("Priya");
-    await page.locator(".s-hero").getByRole("button", { name: "See it with our names" }).click();
-    await expect(page).toHaveURL(/\/demo\/divine-love\?g=Rohan&b=Priya/);
-    await expect(page.locator(".pv-env-to")).toContainText("Rohan & Priya");
+    await expect(page.locator("nav.top .links a")).toHaveText(["Themes", "Demos", "How it works", "Features", "FAQ"]);
+    const hrefs = await page.locator("a.more").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+    expect(hrefs).toEqual(["/how-it-works", "/demos", "/themes", "/demos", "/features#tracking", "/features#budget", "/faq"]);
+    await expect(page.locator("#rail a.tc").first()).toHaveAttribute("href", "/themes/divine-love");
+    // on a phone the header links sit behind the menu button
+    await page.locator("#menu").click();
+    await page.locator("#mnav a", { hasText: "Features" }).click();
+    await expect(page).toHaveURL(/\/features$/);
+    await expect(page.locator("h1")).toHaveText("More than an invitation");
   });
 
   test("every header page loads with its own title and the shared header", async ({ page }) => {
