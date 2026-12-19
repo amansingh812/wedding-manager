@@ -1,10 +1,10 @@
 import Link from "next/link";
 import type { SiteTheme } from "@/lib/site/catalog";
-import { demoHref } from "@/lib/site/catalog";
+import { themeHref } from "@/lib/site/catalog";
 
 export default function ThemeCard({ theme, priority = false }: { theme: SiteTheme; priority?: boolean }) {
   return (
-    <Link className="s-theme" href={demoHref(theme.id)} aria-label={`Open the ${theme.name} demo invitation`}>
+    <Link className="s-theme" href={themeHref(theme.id)} aria-label={`${theme.name} wedding invitation theme`}>
       <div
         className="s-theme-art"
         style={{ backgroundImage: `url(${theme.art})` }}
@@ -19,7 +19,7 @@ export default function ThemeCard({ theme, priority = false }: { theme: SiteThem
         </div>
         <h3>{theme.name}</h3>
         <p>{theme.tagline}</p>
-        <span className="s-theme-cta">Open live demo →</span>
+        <span className="s-theme-cta">See this theme →</span>
       </div>
     </Link>
   );

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import CtaBand from "@/components/site/CtaBand";
 import FaqList from "@/components/site/FaqList";
+import LiveDemoPhone from "@/components/site/LiveDemoPhone";
 import ThemeCard from "@/components/site/ThemeCard";
 import TryNames from "@/components/site/TryNames";
 import WhatsAppButton from "@/components/site/WhatsAppButton";
@@ -48,18 +49,7 @@ export default function HomePage() {
               <WhatsAppButton label="WhatsApp us" />
             </div>
           </div>
-          <div className="s-hero-phone">
-            <div className="s-phone" aria-label="Live demo of the Divine Love invitation">
-              <iframe
-                src={`/demo/${heroTheme.id}?embed=1`}
-                title={`Live demo: ${heroTheme.name} invitation`}
-                loading="lazy"
-                width={375}
-                height={780}
-              />
-            </div>
-            <p className="s-phone-cap">Live demo · tap the seal</p>
-          </div>
+          <LiveDemoPhone themeId={heroTheme.id} themeName={heroTheme.name} />
         </div>
       </section>
 
@@ -87,7 +77,7 @@ export default function HomePage() {
           <div className="s-row-head">
             <div>
               <h2 className="s-h2">Art from where you come from</h2>
-              <p className="s-sub">Each theme is painted in a regional Indian style. Tap one to open it as a live invitation.</p>
+              <p className="s-sub">Each theme is painted in a regional Indian style. Tap one to see it and open its live demo.</p>
             </div>
             <Link className="s-link" href="/themes">
               See all themes →

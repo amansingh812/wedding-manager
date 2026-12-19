@@ -17,7 +17,7 @@ export default function ThemesPage() {
       <PageHead
         kicker="Themes"
         title="Art from where you come from"
-        lead="Every theme is painted in a regional Indian style and opens like a gift on your guests' phones. Tap any theme to open it as a live invitation."
+        lead="Every theme is painted in a regional Indian style and opens like a gift on your guests' phones. Tap any theme to see it up close and open its live demo."
       />
       <section className="s-section">
         <div className="s-wrap">

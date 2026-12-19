@@ -56,6 +56,25 @@ test.describe("PlanMyMarriage public pages", () => {
     await expect(page.locator(".s-theme h3")).toHaveText("Mandir Dwaar");
   });
 
+  test("each theme has its own page with a live demo and its own title", async ({ page }) => {
+    for (const id of ["divine-love", "royal-garden", "maharaja-seal", "mandir-dwaar", "kohbar-mithila"]) {
+      const res = await page.goto(`/themes/${id}`);
+      expect(res?.status(), id).toBe(200);
+      await expect(page.locator(".s-phone iframe")).toHaveAttribute("src", `/demo/${id}?embed=1`);
+      await expect(page.locator("h1")).toContainText("wedding invitation");
+    }
+    expect((await page.goto("/themes/himalayan"))?.status()).toBe(404);
+  });
+
+  test("demos page: couple view shows the sample dashboard", async ({ page }) => {
+    await page.goto("/demos");
+    await page.getByRole("button", { name: "What you see" }).click();
+    await expect(page.locator(".s-dash")).toBeVisible();
+    await expect(page.locator(".s-dash-list li")).toHaveCount(7);
+    await page.getByRole("button", { name: "What a guest sees" }).click();
+    await expect(page.locator(".s-views .s-phone iframe")).toBeVisible();
+  });
+
   test("Nepal ad page: Nepali first, English switch, WhatsApp link carries the ad source", async ({ page }) => {
     await page.goto("/go/nepal?utm_source=tiktok&utm_campaign=dec");
     await expect(page.locator("h1")).toContainText("बिहेको निम्तो");

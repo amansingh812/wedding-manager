@@ -90,3 +90,5 @@ export const regions: Region[] = ["North", "South", "East", "West"];
 export const styles: Style[] = ["Painted", "Pastel", "Royal", "Temple", "Folk art"];
 
 export const demoHref = (id: string) => `/demo/${id}`;
+export const themeHref = (id: string) => `/themes/${id}`;
+export const findTheme = (id: string) => siteThemes.find((t) => t.id === id);
