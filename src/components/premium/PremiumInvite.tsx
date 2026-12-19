@@ -83,6 +83,7 @@ export default function PremiumInvite({ theme, content, guest, demo }: Props) {
     "--pv-seal": theme.colors.seal,
     "--pv-paper": theme.colors.paper,
     "--pv-ink": theme.colors.ink,
+    "--pv-focus": theme.focus ?? 0.68,
   } as CSSProperties;
 
   return (

@@ -444,7 +444,7 @@ html.pv-lock body {
   position: absolute;
   top: 0;
   left: 50%;
-  height: min(calc(min(100vw, 480px) * 1.75), calc((100svh - var(--pv-names-h)) / 0.68));
+  height: min(calc(min(100vw, 480px) * 1.75), calc((100svh - var(--pv-names-h)) / var(--pv-focus, 0.68)));
   aspect-ratio: 1080 / 1795;
   background-size: cover;
   background-position: center top;

@@ -18,6 +18,8 @@ export interface PremiumTheme {
     /** Image shown inside the Ganesh blessing ring. */
     ganesh: string;
   };
+  /** Share of the art's height (from the top) that must stay above the names: lower = bigger art. */
+  focus?: number;
   colors: {
     /** Page background behind the card and the deep tone of the theme. */
     deep: string;
@@ -43,7 +45,7 @@ export const premiumThemes: Record<string, PremiumTheme> = {
       hero: `${t("divine-love")}/hero.webp`,
       doors: `${t("divine-love")}/cover.webp`,
       wide: `${t("divine-love")}/wide.webp`,
-      ganesh: "/images/ganesh-idol.jpg",
+      ganesh: "/images/ganesh-pichwai.webp",
     },
     colors: { deep: "#3b0a12", deep2: "#5c1220", seal: "#9d1c22", paper: "#fbf3e2", ink: "#3a1d14" },
   },
@@ -52,11 +54,12 @@ export const premiumThemes: Record<string, PremiumTheme> = {
     name: "Royal Garden",
     style: "Pastel palace · painted couple",
     art: {
-      hero: `${t("royal-garden")}/hero.webp`,
+      hero: `${t("royal-garden")}/invite.webp`,
       doors: `${t("royal-garden")}/cover.webp`,
       wide: `${t("royal-garden")}/wide.webp`,
-      ganesh: "/images/ganesh-idol.jpg",
+      ganesh: "/images/ganesh-pichwai.webp",
     },
+    focus: 0.56,
     colors: { deep: "#2f3a2c", deep2: "#4a5a43", seal: "#b0475a", paper: "#fbf6ee", ink: "#33302a" },
   },
   "maharaja-seal": {
@@ -64,11 +67,12 @@ export const premiumThemes: Record<string, PremiumTheme> = {
     name: "Maharaja Seal",
     style: "Velvet envelope · wax seal",
     art: {
-      hero: `${t("maharaja-seal")}/hero.webp`,
+      hero: `${t("maharaja-seal")}/invite.webp`,
       doors: `${t("maharaja-seal")}/cover.webp`,
       wide: `${t("maharaja-seal")}/wide.webp`,
-      ganesh: "/images/ganesh-idol.jpg",
+      ganesh: "/images/ganesh-pichwai.webp",
     },
+    focus: 0.56,
     colors: { deep: "#14152e", deep2: "#26285a", seal: "#8c1d24", paper: "#f8f1e3", ink: "#25222e" },
   },
   "mandir-dwaar": {
@@ -76,11 +80,12 @@ export const premiumThemes: Record<string, PremiumTheme> = {
     name: "Mandir Dwaar",
     style: "South Indian temple doors",
     art: {
-      hero: `${t("mandir-dwaar")}/hero.webp`,
+      hero: `${t("mandir-dwaar")}/invite.webp`,
       doors: `${t("mandir-dwaar")}/cover.webp`,
       wide: `${t("mandir-dwaar")}/wide.webp`,
-      ganesh: "/images/ganesh-idol.jpg",
+      ganesh: "/images/ganesh-pichwai.webp",
     },
+    focus: 0.56,
     colors: { deep: "#3d1406", deep2: "#6a2a0c", seal: "#a3261b", paper: "#fbf2df", ink: "#3b2312" },
   },
   "kohbar-mithila": {
@@ -88,11 +93,12 @@ export const premiumThemes: Record<string, PremiumTheme> = {
     name: "Kohbar Mithila",
     style: "Mithila painting · Janakpur",
     art: {
-      hero: `${t("kohbar-mithila")}/hero.webp`,
+      hero: `${t("kohbar-mithila")}/invite.webp`,
       doors: `${t("kohbar-mithila")}/hero.webp`,
       wide: `${t("kohbar-mithila")}/wide.webp`,
       ganesh: "/images/ganesh-mithila.jpg",
     },
+    focus: 0.56,
     colors: { deep: "#43100f", deep2: "#7a1d17", seal: "#b42318", paper: "#fbf1dd", ink: "#3c1c12" },
   },
   himalayan: {
@@ -100,11 +106,12 @@ export const premiumThemes: Record<string, PremiumTheme> = {
     name: "Himalayan Shubh Vivah",
     style: "Pagoda temple · Himalaya",
     art: {
-      hero: `${t("himalayan")}/hero.webp`,
+      hero: `${t("himalayan")}/invite.webp`,
       doors: `${t("himalayan")}/temple.webp`,
       wide: `${t("himalayan")}/wide.webp`,
-      ganesh: "/images/ganesh-idol.jpg",
+      ganesh: "/images/ganesh-paubha.webp",
     },
+    focus: 0.56,
     colors: { deep: "#2b1310", deep2: "#56241a", seal: "#9b2a1f", paper: "#f9f2e6", ink: "#33211a" },
   },
 };
