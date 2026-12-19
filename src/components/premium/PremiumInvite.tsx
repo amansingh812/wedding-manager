@@ -20,9 +20,25 @@ interface Props {
   demo?: { ctaHref: string };
 }
 
-const TZ = "Asia/Kolkata";
-const fmtDay = new Intl.DateTimeFormat("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: TZ });
-const fmtTime = new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit", hour12: true, timeZone: TZ });
+/*
+ * Dates are written by hand, not with Intl: the server (Node) and phones format "am/AM" and
+ * spacing differently, which makes React's hydration fail. Times are shown in India time.
+ */
+const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const IST_MS = 330 * 60_000;
+function ist(d: Date) {
+  const x = new Date(d.getTime() + IST_MS);
+  return { day: x.getUTCDay(), date: x.getUTCDate(), month: x.getUTCMonth(), h: x.getUTCHours(), m: x.getUTCMinutes() };
+}
+const fmtWeekday = (d: Date) => DAYS[ist(d).day];
+const fmtDate = (d: Date) => String(ist(d).date);
+const fmtMonth = (d: Date) => MONTHS[ist(d).month];
+const fmtDay = (d: Date) => `${fmtWeekday(d)}, ${fmtDate(d)} ${fmtMonth(d)}`;
+function fmtTime(d: Date) {
+  const { h, m } = ist(d);
+  return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`;
+}
 
 /** The whole premium invitation: envelope → doors → Ganesh → the invitation pages. */
 export default function PremiumInvite({ theme, content, guest, demo }: Props) {
@@ -392,13 +408,13 @@ function CeremonyCard({ c, index }: { c: Ceremony; index: number }) {
           <span className="pv-deva pv-card-deva">{c.titleDeva}</span>
         </div>
         <span className="pv-card-day">
-          <b>{fmtDay.format(start).split(" ")[1]}</b>
-          {fmtDay.format(start).split(" ")[2]}
+          <b>{fmtDate(start)}</b>
+          {fmtMonth(start)}
         </span>
       </div>
       <div className="pv-card-body">
         <p className="pv-card-when">
-          {fmtDay.format(start)} · {fmtTime.format(start)}
+          {fmtDay(start)} · {fmtTime(start)}
         </p>
         <p className="pv-card-where">{c.venue}</p>
         <p className="pv-card-note">{c.note}</p>

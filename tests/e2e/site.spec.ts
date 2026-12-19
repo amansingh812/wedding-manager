@@ -64,3 +64,12 @@ test.describe("premium template demo", () => {
     expect(res?.status()).toBe(404);
   });
 });
+
+test("premium demo hydrates without mismatches", async ({ page }) => {
+  const logs: string[] = [];
+  page.on("console", (m) => m.type() === "error" && logs.push(m.text()));
+  await page.goto("/demo/divine-love");
+  await page.waitForTimeout(1500);
+  expect(logs.filter((l) => /hydrat|#418|#423|#425/i.test(l))).toEqual([]);
+  await expect(page.locator(".pv-card-when").first()).toHaveText("Thu, 25 Feb · 10:00 am");
+});
