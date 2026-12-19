@@ -195,3 +195,10 @@ test.describe("SEO and AEO", () => {
     }
   });
 });
+
+test("logo icons are served", async ({ request }) => {
+  for (const p of ["/icon.png", "/apple-icon.png", "/favicon.ico"]) {
+    const res = await request.get(p);
+    expect(res.status(), p).toBe(200);
+  }
+});
