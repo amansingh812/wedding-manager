@@ -17,6 +17,11 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // The home page shows a live demo inside a phone frame; only this site may frame it.
+        source: "/demo/:path*",
+        headers: [{ key: "X-Frame-Options", value: "SAMEORIGIN" }],
+      },
+      {
         source: "/i/:path*",
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },

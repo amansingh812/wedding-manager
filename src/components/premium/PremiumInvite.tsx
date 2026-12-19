@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import type { PremiumTheme } from "@/lib/premium/themes";
 import { ceremonyColors, type Ceremony, type InvitationContent } from "@/lib/premium/content";
@@ -18,6 +19,8 @@ interface Props {
   guest: string;
   /** Demo pages show the "make yours" bar and the try-your-names sheet. */
   demo?: { ctaHref: string };
+  /** Shown inside another page (the home page's phone frame): links open in the whole window. */
+  embedded?: boolean;
 }
 
 /*
@@ -41,7 +44,7 @@ function fmtTime(d: Date) {
 }
 
 /** The whole premium invitation: envelope → doors → Ganesh → the invitation pages. */
-export default function PremiumInvite({ theme, content, guest, demo }: Props) {
+export default function PremiumInvite({ theme, content, guest, demo, embedded = false }: Props) {
   const [stage, setStage] = useState<Stage>("sealed");
   const [burst, setBurst] = useState(0);
   const [introMounted, setIntroMounted] = useState(true);
@@ -126,7 +129,7 @@ export default function PremiumInvite({ theme, content, guest, demo }: Props) {
           <Ceremonies list={content.ceremonies} />
           <Venue theme={theme} content={content} />
           <Blessing content={content} />
-          <Closing theme={theme} content={content} />
+          <Closing theme={theme} content={content} embedded={embedded} />
           {demo && <div className="pv-demo-space" />}
         </main>
 
@@ -469,7 +472,7 @@ function Blessing({ content }: { content: InvitationContent }) {
   );
 }
 
-function Closing({ theme, content }: { theme: PremiumTheme; content: InvitationContent }) {
+function Closing({ theme, content, embedded }: { theme: PremiumTheme; content: InvitationContent; embedded: boolean }) {
   return (
     <section className="pv-close">
       <Reveal>
@@ -484,9 +487,10 @@ function Closing({ theme, content }: { theme: PremiumTheme; content: InvitationC
           <WaxSeal monogram={content.monogram} color={theme.colors.seal} />
         </div>
         <p className="pv-made">
-          {/* the home page is a static route handler, so a plain link (full page load) is right */}
-          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          Invitation by <a href="/">PlanMyMarriage</a>
+          Invitation by{" "}
+          <Link href="/" target={embedded ? "_top" : undefined}>
+            PlanMyMarriage
+          </Link>
         </p>
       </Reveal>
     </section>

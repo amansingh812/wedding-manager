@@ -6,7 +6,7 @@ import { cleanGuestName, sampleInvitation } from "@/lib/premium/content";
 
 type Props = {
   params: Promise<{ theme: string }>;
-  searchParams: Promise<{ to?: string; g?: string; b?: string }>;
+  searchParams: Promise<{ to?: string; g?: string; b?: string; embed?: string }>;
 };
 
 export function generateStaticParams() {
@@ -46,5 +46,16 @@ export default async function DemoPage({ params, searchParams }: Props) {
   const ctaHref = wa
     ? `https://wa.me/${wa.replace(/\D/g, "")}?text=${encodeURIComponent(`Hi PlanMyMarriage, I'd like the ${theme.name} invitation.`)}`
     : "/#cta";
-  return <PremiumInvite key={`${theme.id}-${groom}-${bride}-${guest}`} theme={theme} content={content} guest={guest} demo={{ ctaHref }} />;
+  // ?embed=1: shown inside the phone frame on the home page, so no demo bar.
+  const embed = q.embed === "1";
+  return (
+    <PremiumInvite
+      key={`${theme.id}-${groom}-${bride}-${guest}`}
+      theme={theme}
+      content={content}
+      guest={guest}
+      demo={embed ? undefined : { ctaHref }}
+      embedded={embed}
+    />
+  );
 }

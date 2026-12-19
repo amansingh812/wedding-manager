@@ -1,23 +1,59 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("PlanMyMarriage public pages", () => {
-  test("landing page loads with brand, no prices, and every section", async ({ page }) => {
+  test("home page: hero with live demo, six sections, India only, no prices", async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto("/");
     await expect(page).toHaveTitle(/PlanMyMarriage/);
-    await expect(page.getByRole("heading", { name: /Your wedding invitation/ })).toBeVisible();
-    for (const id of ["how", "video", "themes", "track", "budget", "price", "reels", "faq", "cta"]) {
-      await expect(page.locator(`#${id}`)).toHaveCount(1);
-    }
-    // Prices are quoted on WhatsApp, never shown on the site.
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("opened like a gift");
+    await expect(page.locator(".s-phone iframe")).toHaveAttribute("src", "/demo/divine-love?embed=1");
+    await expect(page.locator("main > section")).toHaveCount(7);
     const text = await page.locator("body").innerText();
     expect(text).not.toMatch(/₹\s?\d/);
-    expect(text).toContain("Price on WhatsApp");
-    // No sideways scroll on a phone.
+    expect(text).not.toMatch(/Nepal|Himalayan/);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
     expect(errors).toEqual([]);
+  });
+
+  test("type your names opens the demo with them", async ({ page }) => {
+    await page.goto("/");
+    await page.locator(".s-hero input[name=g]").fill("Rohan");
+    await page.locator(".s-hero input[name=b]").fill("Priya");
+    await page.locator(".s-hero").getByRole("button", { name: "See it with our names" }).click();
+    await expect(page).toHaveURL(/\/demo\/divine-love\?g=Rohan&b=Priya/);
+    await expect(page.locator(".pv-env-to")).toContainText("Rohan & Priya");
+  });
+
+  test("every header page loads with its own title and the shared header", async ({ page }) => {
+    const pages: [string, RegExp][] = [
+      ["/themes", /themes/i],
+      ["/demos", /demos/i],
+      ["/how-it-works", /How it works/],
+      ["/features", /Features/],
+      ["/faq", /Questions/],
+      ["/real-weddings", /Real weddings/],
+      ["/contact", /Contact/],
+      ["/privacy", /Privacy/],
+      ["/terms", /Terms/],
+      ["/refunds", /Refund/],
+    ];
+    for (const [path, title] of pages) {
+      const res = await page.goto(path);
+      expect(res?.status(), path).toBe(200);
+      await expect(page, path).toHaveTitle(title);
+      await expect(page.locator(".s-header .s-logo")).toBeVisible();
+      await expect(page.locator("h1")).toHaveCount(1);
+    }
+  });
+
+  test("themes page filters by region and shows only India themes", async ({ page }) => {
+    await page.goto("/themes");
+    await expect(page.locator(".s-theme")).toHaveCount(5);
+    await page.getByRole("button", { name: "South", exact: true }).click();
+    await expect(page.locator(".s-theme")).toHaveCount(1);
+    await expect(page.locator(".s-theme h3")).toHaveText("Mandir Dwaar");
   });
 
   test("Nepal ad page: Nepali first, English switch, WhatsApp link carries the ad source", async ({ page }) => {
