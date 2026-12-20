@@ -202,3 +202,37 @@ test("logo icons are served", async ({ request }) => {
     expect(res.status(), p).toBe(200);
   }
 });
+
+test.describe("phase 4 content", () => {
+  test("budget tracker example adds an expense and updates the totals", async ({ page }) => {
+    await page.goto("/features#budget");
+    const left = page.locator(".s-budget-top div").nth(3).locator("b");
+    const before = await left.innerText();
+    await page.getByLabel("What for").fill("Mehendi artist");
+    await page.getByLabel("Amount in rupees").fill("25000");
+    await page.getByRole("button", { name: "Add expense" }).click();
+    await expect(page.locator(".s-budget-list li").first()).toContainText("Mehendi artist");
+    await expect(left).not.toHaveText(before);
+    await page.locator(".s-budget-list li").first().getByRole("button", { name: "Due" }).click();
+    await expect(page.locator(".s-budget-list li").first().getByRole("button", { name: "Paid" })).toBeVisible();
+  });
+
+  test("features page shows the guest tracking demo", async ({ page }) => {
+    await page.goto("/features#tracking");
+    await expect(page.locator("#tracking .s-dash")).toBeVisible();
+  });
+
+  test("walkthrough video is on how it works, demos and real weddings", async ({ page, request }) => {
+    for (const path of ["/how-it-works", "/demos", "/real-weddings"]) {
+      await page.goto(path);
+      await expect(page.locator('video[src="/video/walkthrough.mp4"]'), path).toHaveCount(1);
+    }
+    expect((await request.get("/video/walkthrough.mp4")).status()).toBe(200);
+  });
+
+  test("real weddings shows the six ceremonies of the case study", async ({ page }) => {
+    await page.goto("/real-weddings");
+    await expect(page.locator(".s-gallery figure")).toHaveCount(6);
+    await expect(page.getByRole("link", { name: "Open their invitation" })).toHaveAttribute("href", "/i/nirajan-ashika");
+  });
+});

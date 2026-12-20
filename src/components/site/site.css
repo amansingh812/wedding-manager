@@ -1129,3 +1129,252 @@
     display: none;
   }
 }
+
+/* walkthrough video */
+.s-video {
+  margin: 0;
+  text-align: center;
+}
+.s-video-frame {
+  display: inline-block;
+  width: min(300px, 100%);
+  padding: 10px;
+  border-radius: 40px;
+  background: #0c0305;
+  box-shadow: 0 0 0 2px rgba(245, 179, 53, 0.35), 0 30px 60px rgba(0, 0, 0, 0.35);
+}
+.s-video video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 9 / 16;
+  border-radius: 30px;
+  background: var(--wine);
+}
+.s-video figcaption {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--soft);
+}
+.s-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 40px;
+  align-items: center;
+}
+.s-split-rev {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+@media (max-width: 820px) {
+  .s-split,
+  .s-split-rev {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+  .s-split-rev > :first-child {
+    order: 2;
+  }
+}
+.s-ticks {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 0;
+  display: grid;
+  gap: 8px;
+}
+.s-ticks li {
+  position: relative;
+  padding-left: 30px;
+}
+.s-ticks li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  color: #1fa855;
+  font-weight: 800;
+}
+
+/* budget example */
+.s-budget {
+  width: min(520px, 100%);
+  padding: 20px;
+  border-radius: 26px;
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: 0 20px 50px rgba(43, 13, 18, 0.12);
+  font-size: 15px;
+}
+.s-budget-top {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.s-budget-top div {
+  padding: 10px;
+  border-radius: 14px;
+  background: var(--ivory);
+}
+.s-budget-top span {
+  display: block;
+  font-size: 12px;
+  color: var(--soft);
+}
+.s-budget-top b {
+  display: block;
+  font-size: 16px;
+  white-space: nowrap;
+}
+.s-budget-top b.is-over {
+  color: #c0392b;
+}
+.s-budget-cats {
+  display: grid;
+  gap: 6px;
+  margin: 16px 0;
+}
+.s-budget-cat {
+  display: grid;
+  grid-template-columns: 96px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  font-size: 13.5px;
+}
+.s-budget-add {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 1fr;
+  gap: 8px;
+}
+.s-budget-add select,
+.s-budget-add input {
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  font: 15px var(--body);
+  background: #fff;
+  min-width: 0;
+}
+.s-budget-add .s-btn {
+  grid-column: 1 / -1;
+  min-height: 44px;
+}
+.s-budget-list {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+}
+.s-budget-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.s-budget-list li > div {
+  flex: 1;
+  min-width: 0;
+}
+.s-budget-list b {
+  display: block;
+}
+.s-budget-list li span {
+  font-size: 13px;
+  color: var(--soft);
+}
+.s-budget-amt {
+  font-weight: 700;
+  color: var(--ink) !important;
+  font-size: 15px !important;
+}
+.s-budget-list button {
+  min-width: 58px;
+  padding: 5px 10px;
+  border-radius: 99px;
+  border: 1px solid var(--haldi);
+  background: #fff8e8;
+  color: #7a5200;
+  font: 700 12.5px var(--body);
+  cursor: pointer;
+}
+.s-budget-list button.is-paid {
+  border-color: #1fa855;
+  background: #e8f7ee;
+  color: #138a43;
+}
+.s-budget-note {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  color: var(--soft);
+}
+@media (max-width: 480px) {
+  .s-budget-top {
+    grid-template-columns: 1fr 1fr;
+  }
+  .s-budget-add {
+    grid-template-columns: 1fr 1fr;
+  }
+  .s-budget-add input:first-of-type {
+    grid-column: 1 / -1;
+  }
+}
+
+/* timeline (how it works) */
+.s-when {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0;
+}
+.s-when li {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 18px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.s-when b {
+  color: var(--rani);
+  font-weight: 700;
+}
+.s-when p {
+  margin: 0;
+  color: var(--soft);
+}
+@media (max-width: 560px) {
+  .s-when li {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}
+
+/* gallery (real weddings) */
+.s-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px;
+}
+.s-gallery figure {
+  margin: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--wine);
+  color: #fff;
+}
+.s-gallery img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+.s-gallery figcaption {
+  padding: 8px 12px 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.s-gallery figcaption span {
+  display: block;
+  font-weight: 400;
+  font-size: 13px;
+  opacity: 0.8;
+}

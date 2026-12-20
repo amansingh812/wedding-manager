@@ -5,6 +5,7 @@ import DemoViews from "@/components/site/DemoViews";
 import QrToPhone from "@/components/site/QrToPhone";
 import ThemeCard from "@/components/site/ThemeCard";
 import TryNames from "@/components/site/TryNames";
+import WalkthroughVideo from "@/components/site/WalkthroughVideo";
 import { siteThemes } from "@/lib/site/catalog";
 
 export const metadata: Metadata = {
@@ -32,6 +33,15 @@ export default function DemosPage() {
           <div style={{ marginTop: 18 }}>
             <QrToPhone />
           </div>
+        </div>
+      </section>
+      <section className="s-section s-section-dark">
+        <div className="s-wrap s-split">
+          <div>
+            <h2 className="s-h2">Prefer to watch?</h2>
+            <p className="s-sub">A 30-second walkthrough of a whole invitation opening on a phone, from the family&apos;s envelope to the venue.</p>
+          </div>
+          <WalkthroughVideo />
         </div>
       </section>
       <section className="s-section s-section-cream">

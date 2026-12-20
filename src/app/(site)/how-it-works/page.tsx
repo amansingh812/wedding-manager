@@ -4,6 +4,7 @@ import PageHead from "@/components/site/PageHead";
 import CtaBand from "@/components/site/CtaBand";
 import { studio } from "@/config/studio";
 import { JsonLd, howTo } from "@/lib/seo/jsonld";
+import WalkthroughVideo from "@/components/site/WalkthroughVideo";
 
 export const metadata: Metadata = {
   title: "How it works",
@@ -34,6 +35,16 @@ const steps = [
   },
 ];
 
+const timeline = [
+  { when: "Day 1", what: "You message us on WhatsApp with your date and the theme you like. We reply within the hour." },
+  { when: "Same day", what: "You send your details and guest list. We agree the price and any special touches with you." },
+  { when: `Within ${studio.turnaroundHours} hours`, what: "Your invitation is ready with a link for every family. You check it on your phone." },
+  { when: "Before sending", what: "Ask for any changes: wording, photos, colours, Hindi lines. We make them with you." },
+  { when: "4–6 weeks before", what: "You send each family their link on WhatsApp and watch your dashboard as they open it." },
+  { when: "Wedding week", what: "Resend to families who haven't opened it. Change a time or venue once; every link updates." },
+  { when: `${studio.liveMonthsAfter} months after`, what: "The invitation stays online until then, so families can look back at it." },
+];
+
 export default function HowItWorksPage() {
   return (
     <>
@@ -57,6 +68,41 @@ export default function HowItWorksPage() {
               <li key={s.h} className="s-step">
                 <h2 style={{ fontSize: 24 }}>{s.h}</h2>
                 <p>{s.p}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+      <section className="s-section s-section-dark">
+        <div className="s-wrap s-split">
+          <div>
+            <p className="s-kicker" style={{ color: "var(--haldi)" }}>
+              What your guests see
+            </p>
+            <h2 className="s-h2">30 seconds, start to finish</h2>
+            <p className="s-sub">
+              The family&apos;s name on the envelope, the seal, painted doors, Ganesh&apos;s blessing, your names in gold, then every ceremony and the
+              venue.
+            </p>
+            <p style={{ marginTop: 18 }}>
+              <Link className="s-btn s-btn-haldi" href="/demos">
+                Try it with your names
+              </Link>
+            </p>
+          </div>
+          <WalkthroughVideo />
+        </div>
+      </section>
+      <section className="s-section">
+        <div className="s-wrap s-narrow">
+          <h2 className="s-h2" style={{ marginBottom: 12 }}>
+            What happens when
+          </h2>
+          <ol className="s-when">
+            {timeline.map((t) => (
+              <li key={t.when}>
+                <b>{t.when}</b>
+                <p>{t.what}</p>
               </li>
             ))}
           </ol>
