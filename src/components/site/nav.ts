@@ -12,6 +12,7 @@ export const footerLinks = {
     { href: "/themes", label: "Themes" },
     { href: "/demos", label: "See a demo" },
     { href: "/real-weddings", label: "Real weddings" },
+    { href: "/for-planners", label: "For wedding planners" },
   ],
   "How it works": [
     { href: "/how-it-works", label: "How it works" },

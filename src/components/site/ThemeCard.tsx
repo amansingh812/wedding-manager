@@ -14,11 +14,11 @@ export default function ThemeCard({ theme, priority = false }: { theme: SiteThem
       />
       <div className="s-theme-body">
         <div className="s-theme-tags">
-          <span className="s-tag">{theme.region}</span>
           <span className="s-tag">{theme.style}</span>
         </div>
         <h3>{theme.name}</h3>
         <p>{theme.tagline}</p>
+        <p className="s-theme-open">Opens: {theme.opening}</p>
         <span className="s-theme-cta">See this theme →</span>
       </div>
     </Link>

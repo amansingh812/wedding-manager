@@ -23,7 +23,10 @@ test.describe("PlanMyMarriage public pages", () => {
     await expect(page.locator("nav.top .links a")).toHaveText(["Themes", "Demos", "How it works", "Features", "FAQ"]);
     const hrefs = await page.locator("a.more").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
     expect(hrefs).toEqual(["/how-it-works", "/demos", "/themes", "/demos", "/features#tracking", "/features#budget", "/faq"]);
-    await expect(page.locator("#rail a.tc").first()).toHaveAttribute("href", "/themes/divine-love");
+    await expect(page.locator("#rail a.tc")).toHaveCount(11);
+    await expect(page.locator("#rail a.tc").first()).toHaveAttribute("href", "/themes/sangam");
+    await expect(page.locator("#one-platform h3")).toHaveText(["Invite", "Guests", "Plan", "Budget"]);
+    await expect(page.locator("body")).not.toContainText("Nepal");
     // on a phone the header links sit behind the menu button
     await page.locator("#menu").click();
     await page.locator("#mnav a", { hasText: "Features" }).click();
@@ -43,6 +46,7 @@ test.describe("PlanMyMarriage public pages", () => {
       ["/privacy", /Privacy/],
       ["/terms", /Terms/],
       ["/refunds", /Refund/],
+      ["/for-planners", /wedding planners/],
     ];
     for (const [path, title] of pages) {
       const res = await page.goto(path);
@@ -53,16 +57,19 @@ test.describe("PlanMyMarriage public pages", () => {
     }
   });
 
-  test("themes page filters by region and shows only India themes", async ({ page }) => {
+  test("themes page filters by style, not by region", async ({ page }) => {
     await page.goto("/themes");
-    await expect(page.locator(".s-theme")).toHaveCount(5);
-    await page.getByRole("button", { name: "South", exact: true }).click();
-    await expect(page.locator(".s-theme")).toHaveCount(1);
-    await expect(page.locator(".s-theme h3")).toHaveText("Mandir Dwaar");
+    await expect(page.locator(".s-theme")).toHaveCount(11);
+    await expect(page.getByRole("group", { name: "Filter by region" })).toHaveCount(0);
+    await page.getByRole("button", { name: "Temple", exact: true }).click();
+    await expect(page.locator(".s-theme h3")).toHaveText(["Mandir Dwaar"]);
+    await page.getByRole("button", { name: "Modern", exact: true }).click();
+    await expect(page.locator(".s-theme h3")).toHaveText(["Gold Foil", "Coastal Vows"]);
+    await expect(page.locator(".s-theme-open").first()).toContainText("Opens:");
   });
 
   test("each theme has its own page with a live demo and its own title", async ({ page }) => {
-    for (const id of ["divine-love", "royal-garden", "maharaja-seal", "mandir-dwaar", "kohbar-mithila"]) {
+    for (const id of ["sangam", "divine-love", "royal-garden", "palki", "phoolon-ki-chaadar", "maharaja-seal", "mandir-dwaar", "kohbar-mithila", "gold-foil", "coastal-vows", "lantern-night"]) {
       const res = await page.goto(`/themes/${id}`);
       expect(res?.status(), id).toBe(200);
       await expect(page.locator(".s-phone iframe")).toHaveAttribute("src", `/demo/${id}?embed=1`);
@@ -101,7 +108,7 @@ test.describe("premium template demo", () => {
   test("envelope shows the guest name and opens into the invitation", async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(String(e)));
-    await page.goto("/demo/divine-love?to=Rayamajhi%20Parivar&g=Nirajan&b=Ashika");
+    await page.goto("/demo/maharaja-seal?to=Rayamajhi%20Parivar&g=Nirajan&b=Ashika");
     await expect(page.locator(".pv-guest")).toHaveText("Rayamajhi Parivar");
     await expect(page.locator(".pv-seal")).toContainText("N · A");
     await page.locator(".pv-seal").click({ force: true });
@@ -111,6 +118,40 @@ test.describe("premium template demo", () => {
     await expect(page.locator(".pv-card")).toHaveCount(5);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     expect(overflow).toBe(false);
+    expect(errors).toEqual([]);
+  });
+
+  test("film opening: cover with the guest's name, Skip goes straight to the invitation", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(String(e)));
+    await page.goto("/demo/divine-love?to=Sharma%20Parivar&g=Nirajan&b=Ashika");
+    await expect(page.locator(".pv-film-cover .pv-guest")).toHaveText("Sharma Parivar");
+    await expect(page.locator(".pv-film-couple")).toContainText("Nirajan & Ashika");
+    await expect(page.locator(".pv-film-cover .pv-hint")).toHaveText("Pichwai doors swing open");
+    await page.getByRole("button", { name: "Tap to open" }).click();
+    await page.locator(".pv-skip").click();
+    await expect(page.locator(".pv-intro")).toHaveCount(0, { timeout: 5000 });
+    await expect(page.getByRole("heading", { name: /Nirajan and Ashika/ })).toBeAttached();
+    expect(errors).toEqual([]);
+  });
+
+  test("film opening: a clip that fails to load still opens the invitation", async ({ page }) => {
+    await page.route("**/opening.mp4", (r) => r.fulfill({ status: 404, body: "" }));
+    await page.goto("/demo/gold-foil?to=Verma%20Family");
+    await page.getByRole("button", { name: "Tap to open" }).click();
+    // Gold Foil has no Ganesh screen, so it goes straight to the invitation
+    await expect(page.locator(".pv-intro")).toHaveCount(0, { timeout: 6000 });
+    await expect(page.locator(".pv-card").first()).toBeAttached();
+  });
+
+  test("every theme demo opens without errors", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(String(e)));
+    for (const id of ["sangam", "divine-love", "royal-garden", "palki", "phoolon-ki-chaadar", "maharaja-seal", "mandir-dwaar", "kohbar-mithila", "gold-foil", "coastal-vows", "lantern-night", "himalayan"]) {
+      const res = await page.goto(`/demo/${id}?to=Test%20Family`);
+      expect(res?.status(), id).toBe(200);
+      await expect(page.locator(".pv-guest").first(), id).toHaveText("Test Family");
+    }
     expect(errors).toEqual([]);
   });
 

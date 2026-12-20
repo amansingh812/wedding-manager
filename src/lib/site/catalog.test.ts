@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { siteThemes } from "./catalog";
+import { siteThemes, styles } from "./catalog";
 import { faqs, homeFaqs } from "./faq";
 import { premiumThemes } from "@/lib/premium/themes";
 
@@ -8,8 +8,13 @@ describe("India catalog", () => {
     for (const t of siteThemes) expect(premiumThemes[t.id]).toBeDefined();
     expect(siteThemes.map((t) => t.id)).not.toContain("himalayan");
   });
-  it("covers every region of India", () => {
-    expect(new Set(siteThemes.map((t) => t.region))).toEqual(new Set(["North", "South", "East", "West"]));
+  it("has 11 themes, every one with its own opening", () => {
+    expect(siteThemes).toHaveLength(11);
+    const openings = siteThemes.map((t) => t.opening);
+    expect(new Set(openings).size).toBe(openings.length);
+  });
+  it("uses every style at least once", () => {
+    expect(new Set(siteThemes.map((t) => t.style)).size).toBe(styles.length);
   });
 });
 

@@ -65,7 +65,6 @@ export default async function ThemePage({ params }: Props) {
               <Link href="/themes">Themes</Link> / {t.name}
             </nav>
             <div className="s-th-meta">
-              <span className="s-tag">{t.region} India</span>
               <span className="s-tag">{t.style}</span>
             </div>
             <h1>
@@ -73,6 +72,7 @@ export default async function ThemePage({ params }: Props) {
             </h1>
             <p className="s-hero-lead">{t.description}</p>
             <p className="s-th-best">Best for: {t.bestFor}</p>
+            <p className="s-th-best">How it opens: {t.opening}</p>
             <div className="s-hero-links">
               <a className="s-btn s-btn-rani" href={demoHref(t.id)}>
                 Open the full demo

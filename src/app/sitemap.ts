@@ -23,6 +23,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page("/guides", 0.6, "weekly"),
     ...guides.map((g) => page(`/guides/${g.slug}`, 0.6)),
     page("/real-weddings", 0.5),
+    page("/for-planners", 0.6),
     page("/contact", 0.5),
     page("/privacy", 0.2, "yearly"),
     page("/terms", 0.2, "yearly"),

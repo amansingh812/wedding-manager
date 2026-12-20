@@ -1378,3 +1378,10 @@
   font-size: 13px;
   opacity: 0.8;
 }
+
+/* How a theme opens, under its tagline. */
+.s-root .s-theme .s-theme-open {
+  font-size: 12.5px;
+  opacity: 0.78;
+  margin-top: 4px;
+}

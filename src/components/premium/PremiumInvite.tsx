@@ -11,7 +11,7 @@ import "@fontsource/pinyon-script/400.css";
 import "@fontsource/tiro-devanagari-hindi/400.css";
 import "./premium.css";
 
-type Stage = "sealed" | "unsealing" | "doors" | "opening" | "ganesh" | "main";
+type Stage = "sealed" | "unsealing" | "doors" | "opening" | "film" | "ganesh" | "main";
 
 interface Props {
   theme: PremiumTheme;
@@ -79,18 +79,51 @@ export default function PremiumInvite({ theme, content, guest, demo, embedded = 
       return;
     }
     const at = (ms: number, fn: () => void) => timers.current.push(window.setTimeout(fn, ms));
+    if (theme.opening.kind === "video") {
+      // the clip plays; finishFilm() moves on when it ends (or after its length, if a phone stalls it)
+      setStage("film");
+      at(theme.opening.seconds * 1000 + 2500, finishFilm);
+      return;
+    }
     setStage("unsealing");
     at(1500, () => setStage("doors"));
     at(2300, () => {
       setStage("opening");
       setBurst((b) => b + 1);
     });
-    at(4200, () => setStage("ganesh"));
-    at(6600, () => setStage("main"));
-    at(7600, () => setIntroMounted(false));
-  }, [stage]);
+    if (theme.art.ganesh) {
+      at(4200, () => setStage("ganesh"));
+      at(6600, () => setStage("main"));
+      at(7600, () => setIntroMounted(false));
+    } else {
+      at(4300, () => setStage("main"));
+      at(5300, () => setIntroMounted(false));
+    }
+  }, [stage, theme]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const filmDone = useRef(false);
+  /** After a video opening: Ganesh (if the theme has one), then the invitation. */
+  const finishFilm = useCallback(() => {
+    if (filmDone.current) return;
+    filmDone.current = true;
+    clearTimers();
+    const at = (ms: number, fn: () => void) => timers.current.push(window.setTimeout(fn, ms));
+    if (theme.art.ganesh) {
+      setStage("ganesh");
+      at(2600, () => {
+        setStage("main");
+        setBurst((b) => b + 1);
+      });
+      at(3600, () => setIntroMounted(false));
+    } else {
+      setStage("main");
+      setBurst((b) => b + 1);
+      at(1000, () => setIntroMounted(false));
+    }
+  }, [theme]);
 
   const skip = () => {
+    filmDone.current = true; // a clip ending after Skip must not bring the Ganesh screen back
     clearTimers();
     setStage("main");
     timers.current.push(window.setTimeout(() => setIntroMounted(false), 900));
@@ -102,7 +135,7 @@ export default function PremiumInvite({ theme, content, guest, demo, embedded = 
     "--pv-seal": theme.colors.seal,
     "--pv-paper": theme.colors.paper,
     "--pv-ink": theme.colors.ink,
-    "--pv-focus": theme.focus ?? 0.68,
+    "--pv-focus": theme.focus ?? 0.56,
   } as CSSProperties;
 
   return (
@@ -119,6 +152,7 @@ export default function PremiumInvite({ theme, content, guest, demo, embedded = 
             guest={guest}
             onOpen={open}
             onSkip={skip}
+            onFilmEnd={finishFilm}
           />
         )}
 
@@ -148,6 +182,7 @@ function Intro({
   guest,
   onOpen,
   onSkip,
+  onFilmEnd,
 }: {
   stage: Stage;
   theme: PremiumTheme;
@@ -155,7 +190,11 @@ function Intro({
   guest: string;
   onOpen: () => void;
   onSkip: () => void;
+  onFilmEnd: () => void;
 }) {
+  if (theme.opening.kind === "video") {
+    return <FilmIntro stage={stage} theme={theme} opening={theme.opening} content={content} guest={guest} onOpen={onOpen} onSkip={onSkip} onEnd={onFilmEnd} />;
+  }
   const showEnvelope = stage === "sealed" || stage === "unsealing";
   const showDoors = stage === "doors" || stage === "opening" || stage === "ganesh" || stage === "main";
   return (
@@ -165,7 +204,7 @@ function Intro({
         <div className="pv-ganesh-ring">
           <div className="pv-ganesh-halo" style={{ backgroundImage: "url(/images/mandala.webp)" }} />
           <div className="pv-ganesh-img">
-            <Image src={theme.art.ganesh} alt="Lord Ganesh" fill sizes="220px" style={{ objectFit: "cover" }} />
+            {theme.art.ganesh && <Image src={theme.art.ganesh} alt="Lord Ganesh" fill sizes="220px" style={{ objectFit: "cover" }} />}
           </div>
         </div>
         <p className="pv-deva pv-ganesh-line">॥ श्री गणेशाय नमः ॥</p>
@@ -209,6 +248,93 @@ function Intro({
         </div>
       )}
 
+      {stage !== "sealed" && stage !== "main" && (
+        <button type="button" className="pv-skip" onClick={onSkip}>
+          Skip
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** A Veo opening: the first frame with the family's name, then the clip plays full screen. */
+function FilmIntro({
+  stage,
+  theme,
+  opening,
+  content,
+  guest,
+  onOpen,
+  onSkip,
+  onEnd,
+}: {
+  stage: Stage;
+  theme: PremiumTheme;
+  opening: Extract<PremiumTheme["opening"], { kind: "video" }>;
+  content: InvitationContent;
+  guest: string;
+  onOpen: () => void;
+  onSkip: () => void;
+  onEnd: () => void;
+}) {
+  const video = useRef<HTMLVideoElement>(null);
+  const broken = useRef(false);
+  useEffect(() => {
+    if (stage !== "film") return;
+    const v = video.current;
+    if (!v || broken.current) return onEnd();
+    v.currentTime = 0;
+    v.play().catch(() => onEnd());
+  }, [stage, onEnd]);
+  const playing = stage !== "sealed";
+  return (
+    <div
+      className={`pv-intro pv-film-intro ${stage === "main" ? "is-leaving" : ""}`}
+      role="dialog"
+      aria-label="Wedding invitation"
+      style={{ backgroundImage: `url(${theme.art.hero})` }}
+    >
+      <video
+        ref={video}
+        className={`pv-film ${playing ? "is-on" : ""}`}
+        src={opening.src}
+        poster={opening.poster}
+        muted
+        playsInline
+        preload="auto"
+        onEnded={onEnd}
+        onError={() => {
+          // a clip that can't load must not leave the guest on a blank screen
+          broken.current = true;
+          if (stage === "film") onEnd();
+        }}
+        aria-hidden="true"
+      />
+      {!playing && (
+        <div className="pv-film-cover">
+          <p className="pv-kicker">A special invitation for</p>
+          <h1 className="pv-guest">{guest}</h1>
+          <p className="pv-film-couple">
+            {content.groom} &amp; {content.bride}
+          </p>
+          <button type="button" className="pv-film-open" onClick={onOpen}>
+            <span>Tap to open</span>
+          </button>
+          <p className="pv-hint">{opening.label}</p>
+        </div>
+      )}
+      {theme.art.ganesh && (
+        <div className={`pv-ganesh pv-ganesh-solid ${stage === "ganesh" || stage === "main" ? "is-on" : ""}`}>
+          <div className="pv-ganesh-ring">
+            <div className="pv-ganesh-halo" style={{ backgroundImage: "url(/images/mandala.webp)" }} />
+            <div className="pv-ganesh-img">
+              <Image src={theme.art.ganesh} alt="Lord Ganesh" fill sizes="220px" style={{ objectFit: "cover" }} />
+            </div>
+          </div>
+          <p className="pv-deva pv-ganesh-line">॥ श्री गणेशाय नमः ॥</p>
+          <p className="pv-ganesh-sub">With the blessings of Lord Ganesh</p>
+        </div>
+      )}
       {stage !== "sealed" && stage !== "main" && (
         <button type="button" className="pv-skip" onClick={onSkip}>
           Skip

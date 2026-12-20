@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PlanMyMarriage · Animated wedding invitations for India and Nepal</title>
+<title>PlanMyMarriage · Animated wedding invitations · Where your cultures meet</title>
 <meta name="description" content="Hand-painted, animated wedding invitation websites with a named link for every family, guest tracking and a budget tracker. Made for you in 48 hours.">
 <link rel="canonical" href="__SITE_URL__/">
 <meta name="robots" content="index, follow">
@@ -101,9 +101,9 @@ nav.top .btn{min-height:44px;padding:0 18px;background:var(--haldi);color:var(--
   <div id="petals" aria-hidden="true"></div>
   <div class="wrap">
     <div>
-      <p class="kick">शुभ विवाह · आमंत्रण</p>
+      <p class="kick">शुभ विवाह · Where your cultures meet</p>
       <h1>Your wedding invitation, <span>opened like a gift.</span></h1>
-      <p class="lead">Hand-painted, animated invitation websites in your region's own art. Every family gets a link with their name on it, and you see who has opened it.</p>
+      <p class="lead">Hand-painted, animated invitations for every kind of Indian wedding, including the ones that bring two cultures together. Every family gets a link with their name on it, and you plan the whole wedding in one place.</p>
       <div class="ctas"><a class="btn b1" href="/demos">See live demos</a><a class="btn b2" href="#std">Free Save the Date</a></div>
       <div class="stats"><div><b>48 hrs</b><span>made for you</span></div><div><b>1 link</b><span>per family</span></div><div><b>0 apps</b><span>guests just tap</span></div></div>
     </div>
@@ -167,6 +167,27 @@ nav.top .btn{min-height:44px;padding:0 18px;background:var(--haldi);color:var(--
   <div class="g" id="steps"></div>
 </div></section>
 
+
+<!-- one platform -->
+<style>
+.op{padding:30px 0 110px}.op .g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:40px;counter-reset:op}
+.op .c{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px;position:relative}
+.op .c::before{counter-increment:op;content:counter(op);position:absolute;top:18px;right:20px;font:22px "Rozha One",serif;color:var(--rani);opacity:.5}
+.op .c i{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:var(--wine);color:var(--haldi);font-style:normal;font-size:20px;margin-bottom:14px}
+.op .c h3{font-size:22px;margin-bottom:6px}.op .c p{margin:0;color:var(--soft);font-size:15px}.op .c a{display:inline-block;margin-top:10px;font-weight:700;color:var(--rani)}
+@media(max-width:900px){.op .g{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.op .g{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="op" id="one-platform"><div class="wrap">
+  <h2 class="rv">One place for the whole wedding,<br>from the first idea to the last guest.</h2>
+  <p class="sub rv">PlanMyMarriage starts with the invitation and stays with you until the wedding day: guests, ceremonies, checklists and the budget, all in one dashboard your family can share.</p>
+  <div class="g">
+    <div class="c rv"><i>✉</i><h3>Invite</h3><p>An animated invitation with each family's name on it, sent on WhatsApp.</p><a href="/themes">See themes →</a></div>
+    <div class="c rv"><i>👪</i><h3>Guests</h3><p>One guest list for both families. See who opened it, nudge who didn't.</p><a href="/features#tracking">Guest tracking →</a></div>
+    <div class="c rv"><i>✓</i><h3>Plan</h3><p>Ceremony-by-ceremony timings, venues and checklists, shared with family helpers.</p><a href="/features">Planning tools →</a></div>
+    <div class="c rv"><i>₹</i><h3>Budget</h3><p>Estimate costs before you book, then track what's paid and what's due.</p><a href="/features#budget">Budget planner →</a></div>
+  </div>
+</div></section>
+
 <!-- demo video -->
 <style>
 .vd{background:var(--sand);padding:100px 0}.vd .wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:56px;align-items:center}
@@ -208,7 +229,7 @@ nav.top .btn{min-height:44px;padding:0 18px;background:var(--haldi);color:var(--
 </style>
 <section class="th" id="themes">
   <div class="wrap">
-    <div class="head"><h2 class="rv">Art from where<br>you come from</h2>
+    <div class="head"><h2 class="rv">Where your<br>cultures meet</h2><p class="sub rv" style="margin-top:10px">11 hand-painted themes, each with its own opening. Pick by style, not by region.</p>
       <div class="arrows"><button type="button" id="prev" aria-label="Previous themes">←</button><button type="button" id="next" aria-label="Next themes">→</button></div></div>
     <div class="chips" id="chips"></div>
     <a class="more" href="/themes" style="margin:0 0 14px">See every theme →</a>
@@ -281,10 +302,10 @@ nav.top .btn{min-height:44px;padding:0 18px;background:var(--haldi);color:var(--
     <div id="cats"></div>
   </div>
   <div>
-    <h2 class="rv">Track your wedding budget</h2>
+    <h2 class="rv">Estimate and track your wedding budget</h2>
     <p class="sub rv">Every plan includes a budget tracker in your dashboard. Set your budget, add each expense as it happens, and see what's paid and what's still due, by category.</p>
     <a class="more rv" href="/features#budget">More on the budget tracker →</a>
-    <ul class="ticks rv"><li>Venue, catering, decor, outfits and more</li><li>Paid, due and who paid</li><li>Rupees or Nepali rupees</li><li>Share it with family helpers</li></ul>
+    <ul class="ticks rv"><li>Venue, catering, decor, outfits and more</li><li>Paid, due and who paid</li><li>An estimate before you book anything</li><li>Share it with family helpers</li></ul>
   </div>
 </div></section>
 
@@ -345,7 +366,7 @@ nav.top .btn{min-height:44px;padding:0 18px;background:var(--haldi);color:var(--
 .reel em{position:absolute;top:12px;left:12px;font-style:normal;font-size:12px;font-weight:700;background:rgba(43,13,18,.8);padding:4px 10px;border-radius:999px}
 </style>
 <section class="rl" id="reels">
-  <div class="wrap"><div class="head"><div><h2 class="rv">Latest from our reels</h2><p class="sub rv">A new reel every day on Instagram and TikTok.</p></div><a class="btn" href="#cta" style="background:var(--wine);color:#FFE7C2">Follow @planmymarriage</a></div></div>
+  <div class="wrap"><div class="head"><div><h2 class="rv">Latest from our reels</h2><p class="sub rv">A new reel every day on Instagram and Facebook.</p></div><a class="btn" href="#cta" style="background:var(--wine);color:#FFE7C2">Follow @planmymarriage</a></div></div>
   <div class="reelrow" id="reelrow" tabindex="0" aria-label="Reels"></div>
 </section>
 
@@ -377,7 +398,7 @@ details[open] summary::after{transform:rotate(45deg)}details p{margin:0 0 18px;c
   <h2>Let's make the first thing your guests see beautiful.</h2>
   <p>Message us with your wedding date. We reply within the hour.</p>
   <a class="btn" href="#top" style="background:#1E7A46;color:#fff;margin-top:10px">Chat on WhatsApp</a>
-  <div class="foot"><b style="font:22px 'Rozha One',serif;color:#FBEFE2">PlanMyMarriage</b><span style="display:flex;gap:22px;flex-wrap:wrap"><a href="/themes">Themes</a><a href="/demos">Demos</a><a href="/how-it-works">How it works</a><a href="/features">Features</a><a href="/faq">FAQ</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/refunds">Refunds</a><span>Instagram @planmymarriage</span><a href="/go/nepal">Nepal ad page demo</a></span><span>Made in India · 2026</span></div>
+  <div class="foot"><b style="font:22px 'Rozha One',serif;color:#FBEFE2">PlanMyMarriage</b><span style="display:flex;gap:22px;flex-wrap:wrap"><a href="/themes">Themes</a><a href="/demos">Demos</a><a href="/how-it-works">How it works</a><a href="/features">Features</a><a href="/faq">FAQ</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/refunds">Refunds</a><span>Instagram @planmymarriage</span><a href="/for-planners">For wedding planners</a><a href="/real-weddings">Real weddings</a></span><span>Made in India · 2026</span></div>
 </section>
 
 <style>@media(max-width:820px){nav.top{gap:10px;padding:6px 6px 6px 16px}nav.top .logo{font-size:19px;min-width:0}nav.top a.btn{flex:none;padding:0 14px;font-size:14px;white-space:nowrap}}@media(max-width:360px){nav.top .logo{font-size:17px}nav.top a.btn{padding:0 10px}}</style>
@@ -414,13 +435,14 @@ const arts=['Madhubani','Pichwai','Kalamkari','Tanjore','Phulkari','Gond','Pahad
 $('#mq').innerHTML=[...arts,...arts].map(a=>`<span>${a}</span>`).join('');
 
 // steps
-$('#steps').innerHTML=[['Pick your art','Choose a theme from your region and tradition, or ask for something new.'],['Send details on WhatsApp','Names, dates, venues and 2–3 photos. We paint the two of you into the scene.'],['Share and watch it open','Each family gets its own link. Your dashboard shows who has opened it.']].map(([h,p],i)=>`<div class="step rv"><div class="n">${i+1}</div><h3>${h}</h3><p>${p}</p></div>`).join('');
+$('#steps').innerHTML=[['Pick your art','Choose a theme by style, mix two traditions, or ask for something new.'],['Send details on WhatsApp','Names, dates, venues and 2–3 photos. We paint the two of you into the scene.'],['Share and watch it open','Each family gets its own link. Your dashboard shows who has opened it.']].map(([h,p],i)=>`<div class="step rv"><div class="n">${i+1}</div><h3>${h}</h3><p>${p}</p></div>`).join('');
 
 // themes
-const pageFor=(id)=>id==="himalayan"?"/demo/himalayan":`/themes/${id}`;
-const themes=[['Divine Love','Radha–Krishna · painted couple','Hindu','divine-love','Our most-loved style: the two of you as Radha and Krishna'],['Royal Garden','Painted couple · palace garden','North','royal-garden','Pastel florals, a palace and the two of you'],['Maharaja Seal','Velvet envelope · wax seal','North','maharaja-seal','Break the seal and gold temple art unfolds'],['Mandir Dwaar','South Indian temple','South','mandir-dwaar','Carved doors open onto a lamp-lit temple'],['Kohbar Mithila','Bihar and Madhesh · Madhubani','Nepal','kohbar-mithila','Lotus, fish and bamboo in bright ink'],['Himalayan Shubh Vivah','Nepal · Newari temple','Nepal','himalayan','Mountains, rhododendrons and a temple at dawn']];
-const fs=['All','North','South','Hindu','Nepal'];let cur='All';
-const drawT=()=>{$('#rail').innerHTML=themes.filter(t=>cur==='All'||t[2]===cur).map(([n,r,,img,d])=>`<a class="tc" href="${pageFor(img)}"><div class="im" style="background-image:url(/themes/${img}/hero-640.webp)"><video src="/themes/${img}/loop.mp4" poster="/themes/${img}/loop.webp" muted loop playsinline preload="none" aria-label="${n} theme, animated"></video></div><div class="b"><em>${r}</em><h3>${n}</h3><p>${d}</p><p style="color:#F5B335;font-weight:700;margin-top:10px">Live demo →</p></div></a>`).join('');$('#chips').innerHTML=fs.map(f=>`<button class="chip" type="button" aria-pressed="${f===cur}" data-f="${f}">${f}</button>`).join('')};
+const pageFor=(id)=>`/themes/${id}`;
+const V=(id)=>`/themes/${id}/opening.mp4`,L=(id)=>`/themes/${id}/loop.mp4`;
+const themes=[['Sangam','Two cultures, one picture','Fusion','sangam','Two families\' patterns meet in the middle',V],['Divine Love','Pichwai painting','Painted','divine-love','Radha and Krishna under a flowering tree',V],['Royal Garden','Pastel watercolour','Pastel','royal-garden','A rose arch blooms open',V],['Palki','Miniature style','Royal','palki','The palanquin\'s curtains part',V],['Phoolon ki Chaadar','Flower canopy','Pastel','phoolon-ki-chaadar','A canopy of flowers lifts',V],['Maharaja Seal','Velvet envelope · wax seal','Royal','maharaja-seal','Break the seal and painted doors open',L],['Mandir Dwaar','Temple · Tanjore gold','Temple','mandir-dwaar','Temple lamps light one by one',V],['Kohbar Mithila','Madhubani','Folk art','kohbar-mithila','A Madhubani scroll unrolls',V],['Gold Foil','Modern minimal','Modern','gold-foil','Gold confetti over a monogram card',V],['Coastal Vows','Beach at sunset','Modern','coastal-vows','Waves wash in at sunset',V],['Lantern Night','Lake palace at night','Painted','lantern-night','Sky lanterns rise over the lake',V]];
+const fs=['All','Fusion','Royal','Pastel','Painted','Temple','Folk art','Modern'];let cur='All';
+const drawT=()=>{$('#rail').innerHTML=themes.filter(t=>cur==='All'||t[2]===cur).map(([n,r,,img,d,vid])=>`<a class="tc" href="${pageFor(img)}"><div class="im" style="background-image:url(/themes/${img}/invite-640.webp)"><video src="${vid(img)}" poster="/themes/${img}/invite-640.webp" muted loop playsinline preload="none" aria-label="${n} theme, animated"></video></div><div class="b"><em>${r}</em><h3>${n}</h3><p>${d}</p><p style="color:#F5B335;font-weight:700;margin-top:10px">Live demo →</p></div></a>`).join('');$('#chips').innerHTML=fs.map(f=>`<button class="chip" type="button" aria-pressed="${f===cur}" data-f="${f}">${f}</button>`).join('')};
 drawT();
 const obsT=()=>document.querySelectorAll('#rail video').forEach(v=>window.__vio&&window.__vio.observe(v));
 $('#chips').addEventListener('click',e=>{const f=e.target.dataset.f;if(f){cur=f;drawT();obsT();$('#rail').scrollTo({left:0})}});
@@ -443,7 +465,7 @@ const plans=[['Classic','Price on WhatsApp','A ready theme with your names, date
 $('#pg').innerHTML=plans.map(([n,p,d,f,h])=>`<div class="pc rv ${h?'hot':''}"><h3 style="font-size:26px">${n}</h3><div class="p">${p}</div><p class="d">${d}</p><ul>${f.map(x=>`<li>${x}</li>`).join('')}</ul><a class="btn" href="#cta">Ask about ${n}</a></div>`).join('');
 
 // faq
-const qs=[['How much does it cost?','Every wedding is different. Message us on WhatsApp with your date and number of families, and we send a quote within the hour.'],['Do you make invitations for Nepal?','Yes. We make invitations in Nepali, Hindi and English, with Bikram Sambat dates.'],['How long does it take?','About 48 hours after you send your details. A custom Royal theme takes 5–7 days.'],['Do guests need an app?','No. It opens in any phone browser from WhatsApp, SMS or email.'],['Can we change details after sharing?','Yes. Timings, venues and photos update on every family\'s link at once.'],['Hindi or our own language?','Yes. English, Hindi, and regional languages on request.'],['Can some families see only some ceremonies?','Yes. Each family\'s link shows only the ceremonies they are invited to.'],['Can we see it before paying?','Yes. We share a preview link first, and you pay once you are happy.']];
+const qs=[['How much does it cost?','Every wedding is different. Message us on WhatsApp with your date and number of families, and we send a quote within the hour.'],['Our families come from two different cultures. Can you mix them?','Yes. Our Sangam theme is made for it, and we can bring both families\' art, languages and ceremonies into one invitation.'],['How long does it take?','About 48 hours after you send your details. A custom Royal theme takes 5–7 days.'],['Do guests need an app?','No. It opens in any phone browser from WhatsApp, SMS or email.'],['Can we change details after sharing?','Yes. Timings, venues and photos update on every family\'s link at once.'],['Hindi or our own language?','Yes. English, Hindi, and regional languages on request.'],['Can some families see only some ceremonies?','Yes. Each family\'s link shows only the ceremonies they are invited to.'],['Can we see it before paying?','Yes. We share a preview link first, and you pay once you are happy.']];
 $('#fq').innerHTML=qs.map(([q,a],i)=>`<details class="rv" ${i?'':'open'}><summary>${q}</summary><p>${a}</p></details>`).join('');
 
 // demo videos

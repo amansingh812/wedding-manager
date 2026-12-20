@@ -26,7 +26,7 @@ describe("sample invitation", () => {
   });
   it("every theme has all four art slots", () => {
     for (const t of Object.values(premiumThemes)) {
-      expect(Object.values(t.art).every((p) => p.startsWith("/"))).toBe(true);
+      expect(Object.values(t.art).every((p) => p === null || p.startsWith("/"))).toBe(true);
     }
   });
 });
