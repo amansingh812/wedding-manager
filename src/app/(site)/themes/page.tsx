@@ -16,8 +16,8 @@ export default function ThemesPage() {
     <>
       <PageHead
         kicker="Themes"
-        title="Art from where you come from"
-        lead="Where your cultures meet. Each theme is hand-painted, has its own opening animation, and opens like a gift on your guests' phones. Tap any theme to see it up close and open its live demo."
+        title="Where your cultures meet"
+        lead="Each theme is hand-painted, has its own opening animation, and opens like a gift on your guests' phones. Tap any theme to see it up close and open its live demo."
       />
       <section className="s-section">
         <div className="s-wrap">
