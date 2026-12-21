@@ -1451,3 +1451,242 @@ html.pv-lock body {
 .pv-ganesh-solid:not(.is-on) {
   pointer-events: none;
 }
+
+/* ------------------------------------------------------------ Coastal Vows: names in the sand */
+
+.pv-sand {
+  position: relative;
+  height: 100svh;
+  min-height: 640px;
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--ivory);
+  background: #c98b5f;
+}
+.pv-sand-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* the sweep rectangles live in user units; keep them unscaled by CSS */
+.pv-sweep {
+  transform-box: view-box;
+}
+.pv-sand-name {
+  font-family: var(--script);
+  font-size: 66px;
+  text-anchor: middle;
+  fill: #000; /* only the shape matters: the carve filter paints it */
+}
+.pv-sand-amp {
+  font-family: var(--script);
+  font-size: 52px;
+  text-anchor: middle;
+  fill: #000;
+}
+.pv-sand-date {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 23px;
+  letter-spacing: 3px;
+  text-anchor: middle;
+  fill: #000;
+}
+.pv-sand-heart {
+  fill: none;
+  stroke: #000;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 200;
+  stroke-dashoffset: 200;
+}
+/* before the screen plays, nothing is written yet */
+.pv-sand:not(.is-playing) .pv-sweep {
+  transform: translateX(-10px);
+}
+
+/* fingertip */
+.pv-tip {
+  opacity: 0;
+  pointer-events: none;
+}
+.pv-tip circle:first-child {
+  fill: #fff3dc;
+  filter: blur(2.2px);
+  opacity: 0.9;
+}
+.pv-tip .pv-grain {
+  fill: #f3c79b;
+  animation: pv-grain 0.35s linear infinite;
+}
+.pv-tip .pv-grain:nth-child(3) { animation-delay: 0.12s; }
+.pv-tip .pv-grain:nth-child(4) { animation-delay: 0.24s; }
+@keyframes pv-grain {
+  from { transform: translate(0, 0); opacity: 1; }
+  to { transform: translate(-8px, 6px); opacity: 0; }
+}
+
+/* the shine left by the last wave */
+.pv-wet {
+  opacity: 0;
+  mix-blend-mode: soft-light;
+  transition: opacity 1.4s ease;
+  pointer-events: none;
+}
+.pv-sand.is-wet .pv-wet {
+  opacity: 1;
+}
+.pv-wet .pv-sand-name {
+  fill: url(#pvWet);
+}
+
+/* sunlight glints on the wet sand */
+.pv-glints path {
+  fill: #fff7e6;
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: pv-glint 4.8s ease-in-out infinite;
+}
+@keyframes pv-glint {
+  0%, 70%, 100% { opacity: 0; transform: scale(0.3) rotate(0deg); }
+  80% { opacity: 1; transform: scale(1) rotate(25deg); }
+}
+
+/* the last wave */
+.pv-foam-soft {
+  fill: none;
+  stroke: rgba(255, 252, 246, 0.9);
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+.pv-foam-line {
+  fill: none;
+  stroke: #fffdf8;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pv-foam-bubbles {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.85);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 7 0.1 4 0.1 11;
+}
+.pv-foam-soft,
+.pv-foam-line,
+.pv-foam-bubbles {
+  opacity: 0;
+}
+.pv-wet-sand {
+  fill: rgba(70, 28, 14, 0.2);
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  mix-blend-mode: multiply;
+}
+.pv-wet-sand.is-on {
+  opacity: 1;
+}
+.pv-wet-sand:not(.is-on) {
+  transition: opacity 5s ease;
+}
+
+/* gulls */
+.pv-gulls {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 30%;
+  pointer-events: none;
+}
+.pv-gull {
+  position: absolute;
+  width: 26px;
+  opacity: 0;
+}
+.pv-gull path {
+  fill: none;
+  stroke: rgba(40, 20, 20, 0.7);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  transform-origin: center;
+  animation: pv-flap 0.7s ease-in-out infinite;
+}
+.pv-gull-1 { width: 20px; }
+.pv-gull-2 { width: 16px; }
+.pv-gull-1 path { animation-delay: 0.2s; }
+.pv-gull-2 path { animation-delay: 0.4s; }
+.pv-sand.is-playing .pv-gull-0 { animation: pv-fly 11s linear 2.2s 1 both; top: 34%; }
+.pv-sand.is-playing .pv-gull-1 { animation: pv-fly 12s linear 2.9s 1 both; top: 46%; }
+.pv-sand.is-playing .pv-gull-2 { animation: pv-fly 13s linear 3.4s 1 both; top: 28%; }
+@keyframes pv-flap {
+  50% { transform: scaleY(0.35) translateY(2px); }
+}
+@keyframes pv-fly {
+  0% { transform: translate(-40px, 0); opacity: 0; }
+  8% { opacity: 1; }
+  92% { opacity: 1; }
+  100% { transform: translate(min(480px, 110vw), -50px); opacity: 0; }
+}
+
+/* text above the sea and the city under the date */
+.pv-sand-top {
+  position: absolute;
+  top: 6.5%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  text-shadow: 0 1px 3px rgba(60, 20, 10, 0.7), 0 2px 14px rgba(60, 20, 10, 0.6);
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 1.2s ease 0.4s, transform 1.2s ease 0.4s;
+}
+.pv-sand-top .pv-deva {
+  font-size: 19px;
+  color: #fff0d2;
+}
+.pv-sand-together {
+  margin-top: 6px;
+  font-size: 11px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: #fff4e2;
+}
+.pv-sand-city {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 7.5%;
+  text-align: center;
+  font-family: var(--serif);
+  font-size: 15px;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  color: #fff3e2;
+  text-shadow: 0 2px 10px rgba(60, 20, 10, 0.6);
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+.pv-sand .pv-scroll {
+  position: absolute;
+  left: 50%;
+  bottom: 2.5%;
+  margin: 0;
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+.pv-sand.is-playing .pv-sand-top {
+  opacity: 1;
+  transform: none;
+}
+.pv-sand.is-wet .pv-sand-city,
+.pv-sand.is-wet .pv-scroll {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pv-glints path, .pv-gull, .pv-tip { animation: none !important; display: none; }
+  .pv-sand .pv-sweep { transform: translateX(440px) !important; }
+}

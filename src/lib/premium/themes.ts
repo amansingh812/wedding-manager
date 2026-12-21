@@ -25,6 +25,11 @@ export interface PremiumTheme {
   opening: { kind: "seal" } | { kind: "video"; src: string; poster: string; seconds: number; label: string };
   /** Share of the art's height (from the top) that must stay above the names: lower = bigger art. */
   focus?: number;
+  /**
+   * Where the opening film ends up. A finale keeps the film's last frame as the first screen of the
+   * invitation and writes the couple's names into that scene (e.g. "sand": names traced in wet sand).
+   */
+  finale?: { kind: "sand"; still: string };
   colors: {
     /** Page background behind the card and the deep tone of the theme. */
     deep: string;
@@ -129,6 +134,7 @@ export const premiumThemes: Record<string, PremiumTheme> = {
     style: "Beach wedding · sunset",
     art: { ...single("coastal-vows"), ganesh: null },
     opening: film("coastal-vows", "Waves wash in at sunset"),
+    finale: { kind: "sand", still: "/themes/coastal-vows/sand.webp" },
     colors: { deep: "#0f2a3a", deep2: "#1f4a5e", seal: "#d9733b", paper: "#fbf7f0", ink: "#1f2d36" },
   },
   "lantern-night": {

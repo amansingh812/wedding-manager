@@ -7,6 +7,7 @@ import type { PremiumTheme } from "@/lib/premium/themes";
 import { ceremonyColors, type Ceremony, type InvitationContent } from "@/lib/premium/content";
 import { CeremonyIcon, Divider, DoorRing, WaxSeal } from "./icons";
 import PetalCanvas from "./PetalCanvas";
+import SandHero from "./SandHero";
 import "@fontsource/pinyon-script/400.css";
 import "@fontsource/tiro-devanagari-hindi/400.css";
 import "./premium.css";
@@ -157,7 +158,11 @@ export default function PremiumInvite({ theme, content, guest, demo, embedded = 
         )}
 
         <main className="pv-main" aria-hidden={stage !== "main"}>
-          <Hero theme={theme} content={content} first={first} second={second} play={stage === "main"} burst={burst} />
+          {theme.finale?.kind === "sand" ? (
+            <SandHero still={theme.finale.still} first={first} second={second} dateIso={content.mainDate} city={content.city} play={stage === "main"} />
+          ) : (
+            <Hero theme={theme} content={content} first={first} second={second} play={stage === "main"} burst={burst} />
+          )}
           <Countdown dateIso={content.mainDate} />
           <InvitationText content={content} guest={guest} first={first} second={second} />
           <Ceremonies list={content.ceremonies} />
