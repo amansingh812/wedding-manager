@@ -10,7 +10,7 @@ const UUID = z.string().uuid();
 const money = z
   .string()
   .trim()
-  .transform((v) => Number(v.replace(/[,\s]/g, "").replace(/^(rs\.?|npr|रु\.?)/i, "") || "0"))
+  .transform((v) => Number(v.replace(/[,\s]/g, "").replace(/^(rs\.?|npr|inr|₹|रु\.?)/i, "") || "0"))
   .refine((n) => Number.isFinite(n), "Amounts must be numbers")
   .refine((n) => n >= 0, "Amounts can't be negative")
   .refine((n) => n <= 100_000_000, "That amount looks too big");

@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import LoginForm from "@/components/admin/LoginForm";
-import { authConfigured, getMembership } from "@/lib/supabase/server";
+import { authConfigured, getAccess } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Family sign in" };
+export const metadata: Metadata = { title: "Sign in" };
 
 const ERRORS: Record<string, string> = {
   expired: "That link has expired or was already used. Ask for a new one.",
@@ -13,15 +13,16 @@ const ERRORS: Record<string, string> = {
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   if (authConfigured()) {
-    const { member } = await getMembership();
+    const { member, studio } = await getAccess();
+    if (studio) redirect("/studio");
     if (member) redirect("/admin");
   }
   const { error } = await searchParams;
   return (
     <main className="mx-auto flex min-h-svh max-w-[480px] flex-col justify-center bg-ivory px-6 py-12">
       <p lang="sa" className="text-center font-deva text-xl text-sindoor">॥ श्री गणेशाय नमः ॥</p>
-      <h1 className="mt-4 text-center font-display text-4xl text-maroon">Family sign in</h1>
-      <p className="mb-8 mt-2 text-center text-[15px] text-quiet">For family members helping with the wedding. We&apos;ll email you a link, no password needed.</p>
+      <h1 className="mt-4 text-center font-display text-4xl text-maroon">Sign in</h1>
+      <p className="mb-8 mt-2 text-center text-[15px] text-quiet">For couples and the family helping with the wedding. We&apos;ll email you a link, no password needed.</p>
       {authConfigured() ? (
         <LoginForm initialError={error ? ERRORS[error] ?? ERRORS.link : undefined} />
       ) : (

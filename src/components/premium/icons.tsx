@@ -42,6 +42,15 @@ export function CeremonyIcon({ kind }: { kind: CeremonyKind }) {
           <path {...p} d="M8 36h32l-3 6H11l-3-6Z" />
         </svg>
       );
+    case "other":
+      // a lit diya
+      return (
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <path {...p} d="M6 28c4 3 11 4 18 4s14-1 18-4c-1 8-8 13-18 13S7 36 6 28Z" />
+          <path {...p} d="M24 8c4 5 6 8 6 12a6 6 0 0 1-12 0c0-4 2-7 6-12Z" />
+          <path {...p} d="M24 26v6" />
+        </svg>
+      );
     case "reception":
       // two glasses
       return (

@@ -13,5 +13,7 @@ export async function GET(req: Request) {
   const { error } = await sb.auth.exchangeCodeForSession(code);
   if (error) return NextResponse.redirect(`${base}/admin/login?error=expired`);
   await sb.rpc("claim_member_invites");
-  return NextResponse.redirect(`${base}/admin`);
+  const { data: { user } } = await sb.auth.getUser();
+  const { data: studio } = user ? await sb.from("studio_admins").select("user_id").eq("user_id", user.id).maybeSingle() : { data: null };
+  return NextResponse.redirect(`${base}${studio ? "/studio" : "/admin"}`);
 }

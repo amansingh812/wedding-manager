@@ -28,6 +28,9 @@ export default async function SendPage() {
           <p className="mt-1 max-w-md text-ivory/80">Each button opens WhatsApp with the message ready. Press send in WhatsApp; we mark it sent here.</p>
         </div>
       </section>
+      {!member.isPublished && (
+        <p role="status" className="mb-5 rounded-xl bg-[#fbe9e4] px-4 py-3 font-semibold text-sindoor">Not live yet: guests who open a link now will see that it isn&apos;t ready. Please wait until your invitation is published.</p>
+      )}
       <SendList rows={rows} template={w?.invite_message ?? ""} siteUrl={process.env.SITE_URL || site.url || ""} isAdmin={member.role === "admin"} />
     </>
   );

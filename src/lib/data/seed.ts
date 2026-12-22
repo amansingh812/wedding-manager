@@ -14,6 +14,12 @@ export const seedWedding: Wedding = {
   mainDateBs: "Fagun 16, 2083",
   hashtag: "#NirajanWedsAshika",
   rsvpDeadline: "2027-02-20",
+  design: "classic",
+  theme: "kohbar-mithila",
+  currency: "NPR",
+  city: null,
+  details: {},
+  state: "open",
 };
 
 const maps = (q: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;

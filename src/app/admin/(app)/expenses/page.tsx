@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { npr } from "@/lib/money";
+import { money } from "@/lib/money";
 import { createAuthClient, getMembership } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Expenses" };
@@ -47,7 +47,7 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
         {[{ l: "Total booked", n: total, t: "text-ink" }, { l: "Paid", n: paid, t: "text-[#2f5d3a]" }, { l: "Still to pay", n: total - paid, t: "text-sindoor" }].map((k) => (
           <div key={k.l} className="rounded-2xl border border-sand bg-white p-4">
             <p className="text-xs font-semibold uppercase tracking-wide text-muted">{k.l}</p>
-            <p className={`mt-1 font-display text-2xl sm:text-3xl ${k.t}`}>{npr(k.n)}</p>
+            <p className={`mt-1 font-display text-2xl sm:text-3xl ${k.t}`}>{money(k.n, member.currency)}</p>
           </div>
         ))}
       </div>
@@ -62,7 +62,7 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
           <section key={g.id ?? "general"}>
             <div className="mb-1.5 flex items-baseline justify-between">
               <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">{g.name}</h2>
-              <span className="text-xs text-quiet">{npr(g.total)}{g.balance > 0 && ` · ${npr(g.balance)} due`}</span>
+              <span className="text-xs text-quiet">{money(g.total, member.currency)}{g.balance > 0 && ` · ${money(g.balance, member.currency)} due`}</span>
             </div>
             <ul className="divide-y divide-sand/60 rounded-2xl border border-sand bg-white">
               {g.list.map((r) => (
@@ -73,8 +73,8 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
                       {r.vendor_name && <span className="block text-xs text-quiet">{r.vendor_name}</span>}
                     </span>
                     <span className="shrink-0 text-right">
-                      <span className="block font-semibold text-ink">{npr(r.total_amount)}</span>
-                      <span className={`block text-xs ${r.balance > 0 ? "text-sindoor" : "text-[#2f5d3a]"}`}>{r.balance > 0 ? `${npr(r.balance)} due` : "Paid in full"}</span>
+                      <span className="block font-semibold text-ink">{money(r.total_amount, member.currency)}</span>
+                      <span className={`block text-xs ${r.balance > 0 ? "text-sindoor" : "text-[#2f5d3a]"}`}>{r.balance > 0 ? `${money(r.balance, member.currency)} due` : "Paid in full"}</span>
                     </span>
                   </Link>
                 </li>

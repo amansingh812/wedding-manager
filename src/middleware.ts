@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-/** Keeps the family login session fresh on admin pages. Guest invite pages are untouched. */
+/** Keeps the family login session fresh on dashboard and studio pages. Guest invite pages are untouched. */
 export async function middleware(req: NextRequest) {
   const res = NextResponse.next({ request: req });
   const url = process.env.SUPABASE_URL;
@@ -17,4 +17,4 @@ export async function middleware(req: NextRequest) {
   return res;
 }
 
-export const config = { matcher: ["/admin/:path*"] };
+export const config = { matcher: ["/admin/:path*", "/studio/:path*", "/studio", "/welcome/:path*"] };

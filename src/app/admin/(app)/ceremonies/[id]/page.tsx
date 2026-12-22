@@ -14,7 +14,7 @@ export default async function CeremonyEditPage({ params }: { params: Promise<{ i
   const isAdmin = member.role === "admin";
   if (id === "new") {
     if (!isAdmin) notFound();
-    return (<><h1 className="mb-6 font-display text-4xl text-maroon">New ceremony</h1><CeremonyForm ceremony={null} readOnly={false} /></>);
+    return (<><h1 className="mb-6 font-display text-4xl text-maroon">New ceremony</h1><CeremonyForm ceremony={null} readOnly={false} showBs={member.currency === "NPR"} showKind={member.design === "theme"} /></>);
   }
   if (!UUID.test(id)) notFound();
   const sb = await createAuthClient();
@@ -25,7 +25,7 @@ export default async function CeremonyEditPage({ params }: { params: Promise<{ i
     <>
       <h1 className="mb-1 font-display text-4xl text-maroon">{c.name}</h1>
       <p className="mb-6 text-quiet">{isAdmin ? "Changes show on guests' invitations as soon as you save." : "Only admins can edit. Ask an admin for changes."}</p>
-      <CeremonyForm ceremony={c} readOnly={!isAdmin} />
+      <CeremonyForm ceremony={c} readOnly={!isAdmin} showBs={member.currency === "NPR"} showKind={member.design === "theme"} />
     </>
   );
 }

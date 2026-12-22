@@ -1,12 +1,11 @@
 "use server";
 
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { authConfigured, createAuthClient, getMembership } from "@/lib/supabase/server";
+import { authConfigured, createAuthClient, createServiceClient, getAccess, getMembership, WEDDING_COOKIE, weddingCookieOptions } from "@/lib/supabase/server";
 import { allow, clientIp } from "@/lib/ratelimit";
-import { createClient } from "@supabase/supabase-js";
 
 export type FormState = { ok?: boolean; error?: string; message?: string; values?: Record<string, string>; n?: number };
 
@@ -19,11 +18,9 @@ export async function sendMagicLink(_: FormState, form: FormData): Promise<FormS
   if (!(await allow("RSVP_LIMITER", `login:${clientIp(await headers())}`))) {
     return { error: "Too many tries. Please wait a minute." };
   }
-  const sent = { ok: true, message: `If ${email.data} is on the family list, a sign-in link is on its way. Check your inbox.` };
+  const sent = { ok: true, message: `If ${email.data} is on the list, a sign-in link is on its way. Check your inbox.` };
   // Only email people on the family list, so the site can't be used to spam strangers.
-  const service = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
+  const service = createServiceClient();
   const { data: allowed, error: checkError } = await service.rpc("login_allowed", { p_email: email.data });
   if (checkError) {
     console.error("login_allowed", checkError.message);
@@ -31,7 +28,8 @@ export async function sendMagicLink(_: FormState, form: FormData): Promise<FormS
   }
   if (!allowed) return sent; // same reply either way: don't reveal who's on the list
   const sb = await createAuthClient();
-  const base = process.env.SITE_URL || "";
+  const h = await headers();
+  const base = process.env.SITE_URL || `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}`;
   const { error } = await sb.auth.signInWithOtp({
     email: email.data,
     options: { emailRedirectTo: `${base}/auth/callback` },
@@ -46,7 +44,18 @@ export async function sendMagicLink(_: FormState, form: FormData): Promise<FormS
 export async function signOut() {
   const sb = await createAuthClient();
   await sb.auth.signOut();
+  (await cookies()).delete(WEDDING_COOKIE);
   redirect("/admin/login");
+}
+
+/** Switch the dashboard to another of the user's weddings (or, for the studio, to any wedding). */
+export async function openWedding(form: FormData) {
+  const id = z.string().uuid().safeParse(form.get("wedding"));
+  const access = await getAccess();
+  if (!id.success || !access.userId) redirect("/admin");
+  if (!access.studio && !access.weddings.some((w) => w.id === id.data)) redirect("/admin");
+  (await cookies()).set(WEDDING_COOKIE, id.data, weddingCookieOptions);
+  redirect(form.get("to") === "setup" ? "/admin/setup" : "/admin");
 }
 
 const inviteSchema = z.object({

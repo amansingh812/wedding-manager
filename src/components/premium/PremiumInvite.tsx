@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { PremiumTheme } from "@/lib/premium/themes";
 import { ceremonyColors, type Ceremony, type InvitationContent } from "@/lib/premium/content";
 import { CeremonyIcon, Divider, DoorRing, WaxSeal } from "./icons";
@@ -45,7 +45,10 @@ function fmtTime(d: Date) {
 }
 
 /** The whole premium invitation: envelope → doors → Ganesh → the invitation pages. */
-export default function PremiumInvite({ theme, content, guest, demo, embedded = false }: Props) {
+export default function PremiumInvite({ theme: baseTheme, content, guest, demo, embedded = false }: Props) {
+  // Without the invocation the theme simply has no Ganesh screen.
+  const blessed = content.invocation !== false;
+  const theme = useMemo(() => (blessed ? baseTheme : { ...baseTheme, art: { ...baseTheme.art, ganesh: null } }), [baseTheme, blessed]);
   const [stage, setStage] = useState<Stage>("sealed");
   const [burst, setBurst] = useState(0);
   const [introMounted, setIntroMounted] = useState(true);
@@ -159,15 +162,15 @@ export default function PremiumInvite({ theme, content, guest, demo, embedded = 
 
         <main className="pv-main" aria-hidden={stage !== "main"}>
           {theme.finale?.kind === "sand" ? (
-            <SandHero still={theme.finale.still} first={first} second={second} dateIso={content.mainDate} city={content.city} play={stage === "main"} />
+            <SandHero still={theme.finale.still} first={first} second={second} dateIso={content.mainDate} city={content.city} play={stage === "main"} invocation={blessed} />
           ) : (
             <Hero theme={theme} content={content} first={first} second={second} play={stage === "main"} burst={burst} />
           )}
-          <Countdown dateIso={content.mainDate} />
+          <Countdown dateIso={content.countdownTo ?? content.mainDate} />
           <InvitationText content={content} guest={guest} first={first} second={second} />
-          <Ceremonies list={content.ceremonies} />
-          <Venue theme={theme} content={content} />
-          <Blessing content={content} />
+          {content.ceremonies.length > 0 && <Ceremonies list={content.ceremonies} />}
+          {content.venue.name && <Venue theme={theme} content={content} />}
+          {(content.blessing.from || content.blessing.text) && <Blessing content={content} />}
           <Closing theme={theme} content={content} embedded={embedded} />
           {demo && <div className="pv-demo-space" />}
         </main>
@@ -205,16 +208,18 @@ function Intro({
   return (
     <div className={`pv-intro ${stage === "main" ? "is-leaving" : ""}`} role="dialog" aria-label="Wedding invitation">
       {/* Ganesh waits behind the doors */}
-      <div className={`pv-ganesh ${stage === "opening" || stage === "ganesh" || stage === "main" ? "is-on" : ""}`}>
-        <div className="pv-ganesh-ring">
-          <div className="pv-ganesh-halo" style={{ backgroundImage: "url(/images/mandala.webp)" }} />
-          <div className="pv-ganesh-img">
-            {theme.art.ganesh && <Image src={theme.art.ganesh} alt="Lord Ganesh" fill sizes="220px" style={{ objectFit: "cover" }} />}
+      {theme.art.ganesh && (
+        <div className={`pv-ganesh ${stage === "opening" || stage === "ganesh" || stage === "main" ? "is-on" : ""}`}>
+          <div className="pv-ganesh-ring">
+            <div className="pv-ganesh-halo" style={{ backgroundImage: "url(/images/mandala.webp)" }} />
+            <div className="pv-ganesh-img">
+              <Image src={theme.art.ganesh} alt="Lord Ganesh" fill sizes="220px" style={{ objectFit: "cover" }} />
+            </div>
           </div>
+          <p className="pv-deva pv-ganesh-line">॥ श्री गणेशाय नमः ॥</p>
+          <p className="pv-ganesh-sub">With the blessings of Lord Ganesh</p>
         </div>
-        <p className="pv-deva pv-ganesh-line">॥ श्री गणेशाय नमः ॥</p>
-        <p className="pv-ganesh-sub">With the blessings of Lord Ganesh</p>
-      </div>
+      )}
 
       {showDoors && (
         <div className={`pv-doors ${stage === "doors" ? "" : "is-open"}`}>
@@ -375,7 +380,7 @@ function Hero({
       <div className="pv-scrim" />
       <PetalCanvas burst={burst} />
       <div className="pv-hero-text">
-        <p className="pv-deva pv-shubh">॥ शुभ विवाह ॥</p>
+        {content.invocation !== false && <p className="pv-deva pv-shubh">॥ शुभ विवाह ॥</p>}
         <p className="pv-together">Together with their families</p>
         <Names first={first} second={second} />
         <p className="pv-date">{content.mainDateLabel}</p>
@@ -475,7 +480,7 @@ function InvitationText({ content, guest, first, second }: { content: Invitation
   return (
     <section className="pv-paper pv-invite">
       <Reveal>
-        <p className="pv-deva pv-invocation">॥ श्री गणेशाय नमः ॥</p>
+        {content.invocation !== false && <p className="pv-deva pv-invocation">॥ श्री गणेशाय नमः ॥</p>}
         <Divider />
         <p className="pv-dear">Dear {guest},</p>
         <p className="pv-body">
@@ -503,7 +508,7 @@ function InvitationText({ content, guest, first, second }: { content: Invitation
       </Reveal>
       <Reveal>
         <p className="pv-body">
-          on <strong>{content.mainDateLabel}</strong> in {content.city}. Your presence is the blessing we wish for most.
+          on <strong>{content.mainDateLabel}</strong>{content.city && ` in ${content.city}`}. Your presence is the blessing we wish for most.
         </p>
         <Divider />
       </Reveal>
@@ -520,7 +525,7 @@ function Ceremonies({ list }: { list: Ceremony[] }) {
       </Reveal>
       <div className="pv-cards">
         {list.map((c, i) => (
-          <CeremonyCard key={c.kind + c.start} c={c} index={i} />
+          <CeremonyCard key={`${i}-${c.kind}`} c={c} index={i} />
         ))}
       </div>
     </section>
@@ -548,11 +553,11 @@ function CeremonyCard({ c, index }: { c: Ceremony; index: number }) {
       </div>
       <div className="pv-card-body">
         <p className="pv-card-when">
-          {fmtDay(start)} · {fmtTime(start)}
+          {fmtDay(start)}{c.timeKnown === false ? "" : ` · ${fmtTime(start)}`}
         </p>
-        <p className="pv-card-where">{c.venue}</p>
-        <p className="pv-card-note">{c.note}</p>
-        <div className="pv-dress">
+        {c.venue && <p className="pv-card-where">{c.venue}</p>}
+        {c.note && <p className="pv-card-note">{c.note}</p>}
+        {(c.dressCode.label || c.dressCode.colors.length > 0) && <div className="pv-dress">
           <span className="pv-dress-lab">Dress code</span>
           <span className="pv-swatches">
             {c.dressCode.colors.map((k) => (
@@ -560,11 +565,16 @@ function CeremonyCard({ c, index }: { c: Ceremony; index: number }) {
             ))}
           </span>
           <span className="pv-dress-name">{c.dressCode.label}</span>
-        </div>
+        </div>}
         <div className="pv-card-actions">
           <a href={icsHref(c)} download={`${c.kind}.ics`}>
             Add to calendar
           </a>
+          {c.mapUrl && (
+            <a href={c.mapUrl} target="_blank" rel="noopener noreferrer">
+              Map
+            </a>
+          )}
         </div>
       </div>
     </Reveal>
@@ -572,7 +582,7 @@ function CeremonyCard({ c, index }: { c: Ceremony; index: number }) {
 }
 
 function Venue({ theme, content }: { theme: PremiumTheme; content: InvitationContent }) {
-  const map = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(content.venue.mapQuery)}`;
+  const map = content.venue.mapUrl ?? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(content.venue.mapQuery)}`;
   return (
     <section className="pv-venue">
       <div className="pv-venue-art" style={{ backgroundImage: `url(${theme.art.wide})` }} />
@@ -595,9 +605,9 @@ function Blessing({ content }: { content: InvitationContent }) {
         <div className="pv-diya">
           <Image src="/images/diya.webp" alt="" width={96} height={96} />
         </div>
-        <p className="pv-eyebrow pv-eyebrow-ink">With blessings from</p>
-        <p className="pv-bless-from">{content.blessing.from}</p>
-        <blockquote className="pv-bless-text">“{content.blessing.text}”</blockquote>
+        {content.blessing.from && <p className="pv-eyebrow pv-eyebrow-ink">With blessings from</p>}
+        {content.blessing.from && <p className="pv-bless-from">{content.blessing.from}</p>}
+        {content.blessing.text && <blockquote className="pv-bless-text">“{content.blessing.text}”</blockquote>}
       </Reveal>
     </section>
   );
@@ -607,10 +617,12 @@ function Closing({ theme, content, embedded }: { theme: PremiumTheme; content: I
   return (
     <section className="pv-close">
       <Reveal>
-        <p className="pv-deva pv-shloka">
-          वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ ।<br />
-          निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा ॥
-        </p>
+        {content.invocation !== false && (
+          <p className="pv-deva pv-shloka">
+            वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ ।<br />
+            निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा ॥
+          </p>
+        )}
         <Divider />
         <p className="pv-close-with">With love,</p>
         <p className="pv-close-sign">{content.signedBy}</p>
@@ -761,7 +773,7 @@ function askTiltPermission() {
 }
 
 function icsHref(c: Ceremony): string {
-  const start = new Date(c.start);
+  const start = new Date(c.startsAtUtc ?? c.start);
   const end = new Date(start.getTime() + c.hours * 3_600_000);
   const z = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const esc = (s: string) => s.replace(/[\\,;]/g, (m) => `\\${m}`);
@@ -772,11 +784,11 @@ function icsHref(c: Ceremony): string {
     "BEGIN:VEVENT",
     `UID:${c.kind}-${z(start)}@planmymarriage`,
     `DTSTAMP:${z(start)}`,
-    `DTSTART:${z(start)}`,
-    `DTEND:${z(end)}`,
+    // no time yet: an all-day entry
+    ...(c.timeKnown === false ? [`DTSTART;VALUE=DATE:${c.start.slice(0, 10).replace(/-/g, "")}`] : [`DTSTART:${z(start)}`, `DTEND:${z(end)}`]),
     `SUMMARY:${esc(c.title)}`,
     `LOCATION:${esc(c.venue)}`,
-    `DESCRIPTION:${esc(`${c.note} Dress code: ${c.dressCode.label}`)}`,
+    `DESCRIPTION:${esc([c.note, c.dressCode.label && `Dress code: ${c.dressCode.label}`].filter(Boolean).join(" "))}`,
     "END:VEVENT",
     "END:VCALENDAR",
   ].join("\r\n");

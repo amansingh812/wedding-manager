@@ -4,10 +4,11 @@ export type Side = "groom" | "bride" | "common";
 
 /**
  * Turn what people type or paste into E.164 (+9779812345678).
- * No country code: 10-digit numbers starting 97/98 are Nepal mobiles; other 10-digit
- * numbers starting 6–9 are Indian mobiles. Returns null if it doesn't look like a phone.
+ * No country code: at an Indian wedding every 10-digit mobile (6–9…) is Indian. At a Nepali
+ * wedding 97/98 numbers are Nepali and the rest Indian. The two overlap (98… is common in
+ * India too), so the wedding's own country decides. Returns null if it isn't a phone.
  */
-export function normalizePhone(raw: string | null | undefined): string | null {
+export function normalizePhone(raw: string | null | undefined, home: "IN" | "NP" = "IN"): string | null {
   if (!raw) return null;
   let s = raw.trim().replace(/[\s\-().]/g, "");
   if (s === "") return null;
@@ -17,7 +18,7 @@ export function normalizePhone(raw: string | null | undefined): string | null {
   if (s.length === 13 && s.startsWith("977")) return "+" + s;
   if (s.length === 12 && s.startsWith("91")) return "+" + s;
   if (s.length === 11 && s.startsWith("0")) s = s.slice(1); // 09812345678 / 09876543210
-  if (s.length === 10 && /^9[78]/.test(s)) return "+977" + s;
+  if (home === "NP" && s.length === 10 && /^9[78]/.test(s)) return "+977" + s;
   if (s.length === 10 && /^[6-9]/.test(s)) return "+91" + s;
   return null;
 }
@@ -59,7 +60,7 @@ export type ImportRow = {
  * Parse rows pasted from Excel / Google Sheets (tab separated) or CSV.
  * Columns: Name, Phone, Side, Guests, Group. A header row is skipped automatically.
  */
-export function parsePaste(text: string, defaultSide: Side = "common"): ImportRow[] {
+export function parsePaste(text: string, defaultSide: Side = "common", home: "IN" | "NP" = "IN"): ImportRow[] {
   const lines = text.replace(/\r/g, "").split("\n");
   const rows: ImportRow[] = [];
   lines.forEach((raw, i) => {
@@ -70,7 +71,7 @@ export function parsePaste(text: string, defaultSide: Side = "common"): ImportRo
     const problems: string[] = [];
     const displayName = name.slice(0, 80);
     if (!displayName) problems.push("missing name");
-    const phone = normalizePhone(phoneRaw);
+    const phone = normalizePhone(phoneRaw, home);
     if (phoneRaw && !phone) problems.push(`phone "${phoneRaw}" not recognised`);
     const side = sideRaw ? parseSide(sideRaw) : defaultSide;
     if (sideRaw && !side) problems.push(`side "${sideRaw}" should be groom, bride or common`);

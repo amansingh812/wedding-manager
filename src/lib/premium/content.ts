@@ -1,6 +1,6 @@
 /** What one premium invitation says. Demo pages use `sampleInvitation`; real couples get their own copy. */
 
-export type CeremonyKind = "haldi" | "mehendi" | "sangeet" | "wedding" | "reception";
+export type CeremonyKind = "haldi" | "mehendi" | "sangeet" | "wedding" | "reception" | "other";
 
 export interface Ceremony {
   kind: CeremonyKind;
@@ -9,12 +9,18 @@ export interface Ceremony {
   titleDeva: string;
   /** ISO date-time with offset, e.g. 2027-02-27T19:30:00+05:30 */
   start: string;
+  /** False when the couple hasn't set a time yet: only the day is shown. */
+  timeKnown?: boolean;
+  /** The real moment, when it differs from the wall clock written in `start` (weddings outside India). */
+  startsAtUtc?: string;
   /** Length in hours, for the calendar entry. */
   hours: number;
   venue: string;
   /** Short note shown under the venue. */
   note: string;
   dressCode: { label: string; colors: string[] };
+  /** The couple's own map link for this ceremony. */
+  mapUrl?: string;
 }
 
 export interface InvitationContent {
@@ -28,10 +34,14 @@ export interface InvitationContent {
   brideFamily: { parents: string; place: string };
   /** The main day, shown on the cover and used for the countdown. */
   mainDate: string;
+  /** The real moment to count down to, when it differs from the wall clock in mainDate. */
+  countdownTo?: string;
+  /** Shows the Ganesh blessing and shloka. Couples of any faith can turn it off. */
+  invocation?: boolean;
   mainDateLabel: string;
   city: string;
   ceremonies: Ceremony[];
-  venue: { name: string; address: string; mapQuery: string };
+  venue: { name: string; address: string; mapQuery: string; mapUrl?: string };
   blessing: { from: string; text: string };
   /** Who sends the invitation, signed at the bottom. */
   signedBy: string;
@@ -45,6 +55,7 @@ export const ceremonyColors: Record<CeremonyKind, { band: string; soft: string; 
   sangeet: { band: "#b03a7a", soft: "#fbe3f0", ink: "#5e1640" },
   wedding: { band: "#a3191f", soft: "#fde4dc", ink: "#5a0d10" },
   reception: { band: "#2c3a72", soft: "#e2e6f7", ink: "#1a2350" },
+  other: { band: "#b5651d", soft: "#fbead6", ink: "#5a2f0a" },
 };
 
 export const sampleInvitation: InvitationContent = {

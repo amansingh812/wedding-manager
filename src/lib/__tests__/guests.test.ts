@@ -3,15 +3,17 @@ import { makeSlug, normalizePhone, parsePaste, parseSide } from "../guests";
 
 describe("normalizePhone", () => {
   it("reads Nepal mobiles in common formats", () => {
-    expect(normalizePhone("9812345678")).toBe("+9779812345678");
-    expect(normalizePhone("981-234 5678")).toBe("+9779812345678");
+    expect(normalizePhone("9812345678", "NP")).toBe("+9779812345678");
+    expect(normalizePhone("981-234 5678", "NP")).toBe("+9779812345678");
     expect(normalizePhone("+977 9812345678")).toBe("+9779812345678");
     expect(normalizePhone("009779812345678")).toBe("+9779812345678");
     expect(normalizePhone("9779812345678")).toBe("+9779812345678");
   });
   it("reads Indian mobiles", () => {
     expect(normalizePhone("7012345678")).toBe("+917012345678");
-    expect(normalizePhone("9876543210")).toBe("+9779876543210"); // 98… without a code = Nepal (most guests)
+    expect(normalizePhone("9876543210")).toBe("+919876543210"); // 98… is Indian at an Indian wedding
+    expect(normalizePhone("09712345678")).toBe("+919712345678");
+    expect(normalizePhone("7012345678", "NP")).toBe("+917012345678");
     expect(normalizePhone("+91 98765 43210")).toBe("+919876543210");
     expect(normalizePhone("919876543210")).toBe("+919876543210");
   });
@@ -42,7 +44,7 @@ describe("makeSlug", () => {
 
 describe("parsePaste", () => {
   it("parses tab-separated rows from Excel and skips the header", () => {
-    const rows = parsePaste("Name\tPhone\tSide\tGuests\tGroup\nJha Family\t9812345678\tgroom\t4\tDarbhanga\nOffice\t\t\t\t");
+    const rows = parsePaste("Name\tPhone\tSide\tGuests\tGroup\nJha Family\t9812345678\tgroom\t4\tDarbhanga\nOffice\t\t\t\t", "common", "NP");
     expect(rows).toHaveLength(2);
     expect(rows[0]).toMatchObject({ displayName: "Jha Family", phone: "+9779812345678", side: "groom", maxGuests: 4, groupTag: "Darbhanga", problems: [] });
     expect(rows[1]).toMatchObject({ displayName: "Office", phone: null, side: "common", maxGuests: 2 });

@@ -10,7 +10,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
   }
   const { slug } = await params;
   const view = await getStore().getInvite(slug);
-  if (!view) return new Response("Not found", { status: 404 });
+  if (!view || view.wedding.state !== "open") return new Response("Not found", { status: 404 });
   // ?event=<id> → one ceremony; otherwise all ceremonies this household is invited to
   const only = new URL(req.url).searchParams.get("event");
   const ceremonies = only ? view.ceremonies.filter((c) => c.id === only) : view.ceremonies;

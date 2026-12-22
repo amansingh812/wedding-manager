@@ -9,6 +9,25 @@ export interface Wedding {
   mainDateBs: string; // "Fagun 16, 2083"
   hashtag: string | null;
   rsvpDeadline: string | null; // ISO date, inclusive (Nepal time)
+  /** 'classic': the first family design. 'theme': one of the painted themes. */
+  design: "classic" | "theme";
+  theme: string;
+  currency: "INR" | "NPR";
+  city: string | null;
+  details: WeddingDetails;
+  /** Guests can open the invitation only while it is "open". */
+  state: "open" | "not_ready" | "ended";
+}
+
+/** What the couple fills in for a painted theme. Every field is optional until review. */
+export interface WeddingDetails {
+  groomParents?: string; groomPlace?: string;
+  brideParents?: string; bridePlace?: string;
+  firstName?: "groom" | "bride";
+  blessingFrom?: string; blessingText?: string;
+  signedBy?: string;
+  /** Ganesh blessing and shloka; off for couples who don't want them. */
+  invocation?: boolean;
 }
 
 export interface Ceremony {

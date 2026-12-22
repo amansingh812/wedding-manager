@@ -19,6 +19,7 @@ export default function SandHero({
   dateIso,
   city,
   play,
+  invocation = true,
 }: {
   still: string;
   first: string;
@@ -26,6 +27,7 @@ export default function SandHero({
   dateIso: string;
   city: string;
   play: boolean;
+  invocation?: boolean;
 }) {
   // the date as written on the invitation (its own calendar day, never shifted by the phone's clock)
   const [y, m, d] = dateIso.slice(0, 10).split("-");
@@ -38,7 +40,7 @@ export default function SandHero({
   return (
     <section ref={root} className={`pv-sand ${play ? "is-playing" : ""}`} aria-label="The couple's names, written in the sand">
       <h2 className="sr-only">
-        {first} and {second}, {date}, {city}
+        {[`${first} and ${second}`, date, city].filter(Boolean).join(", ")}
       </h2>
       <svg className="pv-sand-svg" viewBox="0 0 400 711" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <defs>
@@ -173,7 +175,7 @@ export default function SandHero({
       </div>
 
       <div className="pv-sand-top">
-        <p className="pv-deva">॥ श्री गणेशाय नमः ॥</p>
+        {invocation && <p className="pv-deva">॥ श्री गणेशाय नमः ॥</p>}
         <p className="pv-sand-together">Together with their families</p>
       </div>
       <p className="pv-sand-city">{city}</p>

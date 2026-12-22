@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { daysUntil, formatAd, formatTime } from "@/lib/format";
-import { npr } from "@/lib/money";
+import { money } from "@/lib/money";
 import { createAuthClient, getMembership } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Family dashboard" };
@@ -16,6 +17,8 @@ const card = "rounded-[20px] border border-[#EADBC0] bg-[#FFFBF3]";
 export default async function AdminHome() {
   const { member } = await getMembership();
   if (!member) return null;
+  // a new couple starts with setup; the numbers here mean little until guests can open the invitation
+  if (member.design === "theme" && !member.isPublished && !member.viaStudio) redirect("/admin/setup");
   const sb = await createAuthClient();
   const today = new Date(Date.now() + (5 * 60 + 45) * 60_000).toISOString().slice(0, 10);
   const [{ data: w }, { data: hs }, { data: es }, { data: cl }, { data: xs }] = await Promise.all([
@@ -62,8 +65,8 @@ export default async function AdminHome() {
           <div className="flex flex-col gap-1.5">
             <span className="text-sm font-semibold text-[#6B4E2E]">Namaste, {member.name.split(" ")[0]}</span>
             <h1 className="font-display text-5xl font-semibold leading-none text-maroon sm:text-[56px]">{days} {days === 1 ? "day" : "days"} to go</h1>
-            {next && <span className="text-sm text-[#6B4E2E]">{next.name} on {formatAd(next.event_date)} · {next.date_bs}{next.starts_at ? ` · ${formatTime(String(next.starts_at).slice(0, 5))}` : ""}</span>}
-            {w && <span className="text-sm text-[#6B4E2E]">Main day {w.main_date_bs}</span>}
+            {next && <span className="text-sm text-[#6B4E2E]">{next.name} on {formatAd(next.event_date)}{next.date_bs ? ` · ${next.date_bs}` : ""}{next.starts_at ? ` · ${formatTime(String(next.starts_at).slice(0, 5))}` : ""}</span>}
+            {w?.main_date_bs && <span className="text-sm text-[#6B4E2E]">Main day {w.main_date_bs}</span>}
           </div>
           <div className="flex items-center gap-4 rounded-[18px] bg-[rgba(255,251,243,.92)] px-5 py-4">
             <div aria-hidden className="flex size-16 items-center justify-center rounded-full" style={{ background: `conic-gradient(#8E1B1B 0 ${pct}%, #EADBC0 ${pct}% 100%)` }}>
@@ -103,7 +106,7 @@ export default async function AdminHome() {
               <Link key={e.id} href="/admin/ceremonies" className={`${card} flex flex-col overflow-hidden no-underline hover:border-gold`}>
                 <div className="relative h-32">
                   {e.image_path && <Image src={e.image_path} alt="" fill sizes="360px" className="object-cover" />}
-                  <span className="absolute left-3.5 top-3 rounded-full bg-[rgba(255,251,243,.92)] px-2.5 py-1.5 text-xs font-semibold text-maroon">{formatAd(e.event_date)} · {e.date_bs}</span>
+                  <span className="absolute left-3.5 top-3 rounded-full bg-[rgba(255,251,243,.92)] px-2.5 py-1.5 text-xs font-semibold text-maroon">{[formatAd(e.event_date), e.date_bs].filter(Boolean).join(" · ")}</span>
                 </div>
                 <div className="flex flex-col gap-3 p-[18px]">
                   <div className="flex items-baseline justify-between">
@@ -162,9 +165,9 @@ export default async function AdminHome() {
 
       {/* Money */}
       <section className="grid grid-cols-2 gap-4 rounded-[22px] bg-maroon p-6 text-[#FFF7E8] sm:grid-cols-4 sm:items-center">
-        <div className="flex flex-col gap-1"><span className="text-[13px] text-[#D9BE86]">Committed</span><span className="font-display text-3xl font-semibold sm:text-4xl">{npr(booked)}</span></div>
-        <div className="flex flex-col gap-1"><span className="text-[13px] text-[#D9BE86]">Paid so far</span><span className="font-display text-3xl font-semibold sm:text-4xl">{npr(paid)}</span></div>
-        <div className="flex flex-col gap-1"><span className="text-[13px] text-[#D9BE86]">Balance due</span><span className="font-display text-3xl font-semibold text-[#F3C66B] sm:text-4xl">{npr(booked - paid)}</span></div>
+        <div className="flex flex-col gap-1"><span className="text-[13px] text-[#D9BE86]">Committed</span><span className="font-display text-3xl font-semibold sm:text-4xl">{money(booked, member.currency)}</span></div>
+        <div className="flex flex-col gap-1"><span className="text-[13px] text-[#D9BE86]">Paid so far</span><span className="font-display text-3xl font-semibold sm:text-4xl">{money(paid, member.currency)}</span></div>
+        <div className="flex flex-col gap-1"><span className="text-[13px] text-[#D9BE86]">Balance due</span><span className="font-display text-3xl font-semibold text-[#F3C66B] sm:text-4xl">{money(booked - paid, member.currency)}</span></div>
         <Link href="/admin/expenses" className="justify-self-start rounded-full bg-gold px-5 py-3.5 text-sm font-semibold text-maroon no-underline hover:bg-gold-hover sm:justify-self-end">Open ledger</Link>
       </section>
     </div>

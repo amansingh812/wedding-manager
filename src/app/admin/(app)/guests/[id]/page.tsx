@@ -1,3 +1,4 @@
+import { formatAd } from "@/lib/format";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import GuestForm, { type GuestFormData } from "@/components/admin/GuestForm";
@@ -13,8 +14,8 @@ export default async function GuestEditPage({ params }: { params: Promise<{ id: 
   const { id } = await params;
   if (id !== "new" && !UUID.test(id)) notFound();
   const sb = await createAuthClient();
-  const { data: events } = await sb.from("events").select("id, name, date_bs").eq("wedding_id", member.weddingId).order("sort_order");
-  const ceremonies = (events ?? []).map((e) => ({ id: e.id as string, name: e.name as string, dateBs: e.date_bs as string }));
+  const { data: events } = await sb.from("events").select("id, name, date_bs, event_date").eq("wedding_id", member.weddingId).order("sort_order");
+  const ceremonies = (events ?? []).map((e) => ({ id: e.id as string, name: e.name as string, dateBs: (e.date_bs as string) || formatAd(e.event_date as string) }));
 
   let household: GuestFormData | null = null;
   if (id !== "new") {

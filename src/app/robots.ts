@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { absoluteUrl } from "@/config/studio";
 
 /** Private areas every crawler stays out of: couples' invitations, ad pages, demos, admin and APIs. */
-const privatePaths = ["/admin", "/api/", "/auth/", "/i/", "/invite/", "/go/", "/demo/"];
+const privatePaths = ["/admin", "/studio", "/welcome/", "/api/", "/auth/", "/i/", "/invite/", "/go/", "/demo/"];
 
 /**
  * Search engines and AI assistants may read every public page. The AI crawlers are named so

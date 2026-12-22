@@ -34,7 +34,7 @@ export default async function CeremoniesPage({ searchParams }: { searchParams: P
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <h2 className="font-display text-2xl text-maroon">{c.name} {c.subtitle && <span className="font-deva text-base text-quiet">{c.subtitle}</span>}</h2>
-                    <p className="text-sm text-muted">{c.dateBs} · {formatAd(c.eventDate)}{c.startsAt && ` · ${formatTime(c.startsAt)}`}</p>
+                    <p className="text-sm text-muted">{[c.dateBs, formatAd(c.eventDate)].filter(Boolean).join(" · ")}{c.startsAt && ` · ${formatTime(c.startsAt)}`}</p>
                     <p className="text-sm text-quiet">{[c.venueName, c.venueCity].filter(Boolean).join(", ") || "No venue yet"}</p>
                   </div>
                   <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${c.isPublished ? "bg-[#e6f0e8] text-[#2f5d3a]" : "bg-cream text-muted"}`}>

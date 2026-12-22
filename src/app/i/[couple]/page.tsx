@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import Countdown from "@/components/home/Countdown";
+import PremiumInvite from "@/components/premium/PremiumInvite";
 import { getStore } from "@/lib/data/store";
+import { contentFromWedding, themeOf } from "@/lib/premium/from-wedding";
 import { seedHouseholds } from "@/lib/data/seed";
 import { daysUntil, formatAd, formatAdLong } from "@/lib/format";
 import type { PublicCeremony } from "@/lib/types";
@@ -17,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const site = await getStore().getPublicSite(couple).catch(() => null);
   if (!site) return { title: "Wedding" };
   const { wedding: w } = site;
-  const desc = `${w.mainDateBs} · ${formatAdLong(w.mainDate)}`;
+  const desc = [w.mainDateBs, formatAdLong(w.mainDate)].filter(Boolean).join(" · ");
   return { title: `${w.title} · Wedding`, description: desc, robots: { index: false, follow: false }, openGraph: { title: w.title, description: desc, images: [{ url: "/images/og.jpg", width: 1200, height: 630 }] } };
 }
 
@@ -49,6 +51,9 @@ export default async function CoupleHome({ params }: Props) {
   }
 
   const { wedding: w, ceremonies, home } = site;
+  if (w.design === "theme") {
+    return <PremiumInvite theme={themeOf(w)} content={contentFromWedding(w, ceremonies)} guest="Family & Friends" />;
+  }
   const initials = `${w.groomName[0] ?? ""} ✦ ${w.brideName[0] ?? ""}`;
   const places = [home.groomFrom, home.brideFrom].filter(Boolean).join(" & ");
   const venues = ["bibah", "reception"].map((k) => ceremonies.find((c) => c.kind === k)).filter((c): c is PublicCeremony => Boolean(c));

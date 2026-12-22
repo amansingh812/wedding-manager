@@ -19,7 +19,7 @@ const ceremonySchema = z.object({
   name: z.string().trim().min(1, "Name is required").max(60),
   subtitle: opt(60),
   event_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Pick a date"),
-  date_bs: z.string().trim().min(1, "BS date is required, e.g. Fagun 16").max(30),
+  date_bs: z.string().trim().max(30),
   starts_at: time,
   ends_at: time,
   venue_name: opt(120),
@@ -46,17 +46,21 @@ export async function saveCeremony(id: string | null, _: FormState, form: FormDa
     ),
   );
   const parsed = ceremonySchema.safeParse(raw);
+  const kind = z.enum(["haldi", "mehendi", "sangeet", "wedding", "reception", "other"]).safeParse(form.get("kind"));
   // send typed values back so the form keeps them after an error
-  const values = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, String(v)]));
+  const values = Object.fromEntries([...Object.entries(raw), ["kind", form.get("kind") ?? ""]].map(([k, v]) => [k, String(v)]));
   const fail = (error: string): FormState => ({ error, values, n: Date.now() });
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Please check the form.");
 
+  if (member.currency === "NPR" && !parsed.data.date_bs) return fail("BS date is required, e.g. Fagun 16");
+  const row = { ...parsed.data, ...(kind.success ? { kind: kind.data } : {}) };
+
   const sb = await createAuthClient();
   if (id) {
-    const { error } = await sb.from("events").update(parsed.data).eq("id", id).eq("wedding_id", member.weddingId);
+    const { error } = await sb.from("events").update(row).eq("id", id).eq("wedding_id", member.weddingId);
     if (error) return fail("Couldn't save. Please try again.");
   } else {
-    const { error } = await sb.from("events").insert({ ...parsed.data, wedding_id: member.weddingId });
+    const { error } = await sb.from("events").insert({ ...row, wedding_id: member.weddingId });
     if (error) return fail("Couldn't save. Please try again.");
   }
   revalidatePath("/admin/ceremonies");

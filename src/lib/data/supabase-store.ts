@@ -1,6 +1,6 @@
 import "server-only";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import type { Ceremony, InviteView, PublicSite, RsvpSubmission } from "@/lib/types";
+import type { Ceremony, InviteView, PublicSite, RsvpSubmission, Wedding, WeddingDetails } from "@/lib/types";
 import { isRsvpLocked, normalizeSubmission, RsvpError, SLUG_RE } from "@/lib/rsvp";
 import type { InviteStore } from "./store";
 
@@ -36,17 +36,43 @@ export function toCeremony(e: EventRow): Ceremony {
   };
 }
 
+/** Columns every guest-facing page needs from a wedding. */
+export const WEDDING_COLUMNS = "id, groom_name, bride_name, title, main_date, main_date_bs, hashtag, rsvp_deadline, design, theme, currency, city, details, is_published, live_until";
+export type WeddingRow = {
+  id: string; groom_name: string; bride_name: string; title: string; main_date: string; main_date_bs: string | null;
+  hashtag: string | null; rsvp_deadline: string | null; design: "classic" | "theme"; theme: string; currency: "INR" | "NPR";
+  city: string | null; details: WeddingDetails | null; is_published: boolean; live_until: string | null;
+};
+
+/** Open to guests while it is published and its end date hasn't passed (India time). */
+export function weddingState(w: Pick<WeddingRow, "is_published" | "live_until">, now = new Date()): Wedding["state"] {
+  if (!w.is_published) return "not_ready";
+  const today = new Date(now.getTime() + 330 * 60_000).toISOString().slice(0, 10);
+  return w.live_until && w.live_until < today ? "ended" : "open";
+}
+
+export function toWedding(w: WeddingRow): Wedding {
+  return {
+    id: w.id, groomName: w.groom_name, brideName: w.bride_name, title: w.title, mainDate: w.main_date,
+    mainDateBs: w.main_date_bs ?? "", hashtag: w.hashtag, rsvpDeadline: w.rsvp_deadline,
+    design: w.design, theme: w.theme, currency: w.currency, city: w.city, details: w.details ?? {}, state: weddingState(w),
+  };
+}
+
 async function load(slug: string): Promise<InviteView | null> {
   if (!SLUG_RE.test(slug)) return null;
-  const { data: h, error } = await db()
+  const { data: row, error } = await db()
     .from("households")
     .select(
-      "id, display_name, side, max_guests, slug, opened_at, open_count, wedding:weddings(id, groom_name, bride_name, title, main_date, main_date_bs, hashtag, rsvp_deadline), invitations(id, event:events(*), rsvp:rsvps(attending, headcount)), response:responses(veg_count, blessing, submitted_at, updated_at)",
+      "id, display_name, side, max_guests, slug, opened_at, open_count, wedding:weddings(" + WEDDING_COLUMNS + "), invitations(id, event:events(*), rsvp:rsvps(attending, headcount)), response:responses(veg_count, blessing, submitted_at, updated_at)",
     )
     .eq("slug", slug)
     .maybeSingle();
   if (error) throw error;
-  if (!h) return null;
+  if (!row) return null;
+  // the select text is built from a constant, so the client can't infer its shape
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const h = row as any;
 
   /* eslint-disable @typescript-eslint/no-explicit-any */
   const w: any = h.wedding;
@@ -62,10 +88,7 @@ async function load(slug: string): Promise<InviteView | null> {
   /* eslint-enable @typescript-eslint/no-explicit-any */
 
   return {
-    wedding: {
-      id: w.id, groomName: w.groom_name, brideName: w.bride_name, title: w.title, mainDate: w.main_date,
-      mainDateBs: w.main_date_bs, hashtag: w.hashtag, rsvpDeadline: w.rsvp_deadline,
-    },
+    wedding: toWedding(w as WeddingRow),
     household: {
       id: h.id, displayName: h.display_name, side: h.side, maxGuests: h.max_guests, slug: h.slug,
       openedAt: h.opened_at, openCount: h.open_count,
@@ -77,21 +100,23 @@ async function load(slug: string): Promise<InviteView | null> {
 }
 
 /** Ceremonies held at public venues; others (family homes) never show their venue publicly. */
-const PUBLIC_VENUE_KINDS = new Set(["bibah", "reception"]);
+const PUBLIC_VENUE_KINDS = new Set(["bibah", "wedding", "reception"]);
 
 export const supabaseStore: InviteStore = {
   getInvite: load,
 
   /** A couple's home page, found by its slug. Only published weddings; published ceremonies only, no private venues. */
   async getPublicSite(weddingSlug) {
-    const { data: w, error } = await db()
+    const { data, error } = await db()
       .from("weddings")
-      .select("id, groom_name, bride_name, title, main_date, main_date_bs, hashtag, rsvp_deadline, home")
+      .select(WEDDING_COLUMNS + ", home")
       .eq("slug", weddingSlug)
       .eq("is_published", true)
       .maybeSingle();
     if (error) throw error;
-    if (!w) return null;
+    if (!data) return null;
+    const w = data as unknown as WeddingRow & { home: PublicSite["home"] | null };
+    if (weddingState(w) !== "open") return null;
     const { data: es, error: e2 } = await db()
       .from("events")
       .select("id, kind, name, subtitle, event_date, date_bs, starts_at, venue_name, venue_city, map_url, image_path")
@@ -101,8 +126,8 @@ export const supabaseStore: InviteStore = {
       .order("event_date");
     if (e2) throw e2;
     return {
-      wedding: { id: w.id, groomName: w.groom_name, brideName: w.bride_name, title: w.title, mainDate: w.main_date, mainDateBs: w.main_date_bs, hashtag: w.hashtag, rsvpDeadline: w.rsvp_deadline },
-      home: (w.home ?? {}) as PublicSite["home"],
+      wedding: toWedding(w),
+      home: w.home ?? {},
       ceremonies: (es ?? []).map((e) => ({
         id: e.id, name: e.name, subtitle: e.subtitle, eventDate: e.event_date, dateBs: e.date_bs,
         startsAt: e.starts_at ? String(e.starts_at).slice(0, 5) : null, venueCity: e.venue_city, imagePath: e.image_path,
@@ -121,7 +146,7 @@ export const supabaseStore: InviteStore = {
 
   async saveRsvp(slug, submission: RsvpSubmission) {
     const view = await load(slug);
-    if (!view) throw new RsvpError("invalid", "This invitation link isn't valid.");
+    if (!view || view.wedding.state !== "open") throw new RsvpError("invalid", "This invitation link isn't valid.");
     if (isRsvpLocked(view.wedding.rsvpDeadline)) {
       throw new RsvpError("locked", "RSVPs are closed. Please call the family to make changes.");
     }

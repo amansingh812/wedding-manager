@@ -47,8 +47,8 @@ export async function saveHousehold(id: string | null, _: FormState, form: FormD
   const fail = (error: string): FormState => ({ error, values: { ...raw, events: events.join(",") }, n: Date.now() });
   const parsed = householdSchema.safeParse(raw);
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Please check the form.");
-  const phone = normalizePhone(parsed.data.phone);
-  if (parsed.data.phone && !phone) return fail("Phone not recognised. Use e.g. 9812345678 or +91 98765 43210.");
+  const phone = normalizePhone(parsed.data.phone, member.currency === "NPR" ? "NP" : "IN");
+  if (parsed.data.phone && !phone) return fail("Phone not recognised. Use e.g. 98765 43210, or +977 98… for another country.");
   const { display_name, contact_name, side, group_tag, max_guests, notes } = parsed.data;
   const row = { display_name, contact_name, side, group_tag, max_guests, notes, phone_e164: phone };
 
@@ -95,7 +95,7 @@ export async function importGuests(_: ImportState, form: FormData): Promise<Impo
   const text = String(form.get("text") ?? "");
   if (text.length > 100_000) return { error: "That's too much at once. Paste up to about 1,000 rows." };
   const side = (["groom", "bride", "common"].includes(String(form.get("side"))) ? form.get("side") : "common") as Side;
-  const rows = parsePaste(text, side).slice(0, 1000);
+  const rows = parsePaste(text, side, member.currency === "NPR" ? "NP" : "IN").slice(0, 1000);
   if (rows.length === 0) return { error: "Nothing to import. Paste rows copied from Excel or Google Sheets." };
 
   const sb = await createAuthClient();
